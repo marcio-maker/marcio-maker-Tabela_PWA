@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Orçamentos PWA</title>
+    <script src="https://unpkg.com/dexie@3.2.1/dist/dexie.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            /* Define um gradiente mais longo com múltiplos pontos de cor */
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 25%, #00c6ff 50%, #9900ff 75%, #6a11cb 100%);
+            background-size: 400% 400%; /* Aumenta o tamanho do background */
+            color: white;
+            padding: 25px;
+            text-align: center;
+            /* Aplica a animação infinita */
+            animation: gradient-shift 15s ease infinite; 
+        }
+        
+        /* Define a animação para mover o background de 0% para 100% */
+        @keyframes gradient-shift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #eaeaea;
+            background-color: #f8f9fa;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn.active {
+            background-color: white;
+            color: #2575fc;
+            border-bottom: 3px solid #2575fc;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .categories {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        .category-btn {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .category-btn.active {
+            background-color: #f0f5ff;
+            color: #2575fc;
+            border-bottom: 3px solid #2575fc;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        /* Tornar o nome do serviço clicável e visualmente distinto */
+        .service-name {
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            width: 40%;
+            cursor: pointer; 
+            text-decoration: underline;
+            text-decoration-color: #2575fc;
+            text-underline-offset: 2px;
+            transition: color 0.3s ease;
+            white-space: nowrap; /* Evita quebra de linha no nome do item */
+        }
+        
+        .service-name:hover {
+             color: #2575fc;
+        }
+
+        .price {
+            font-weight: 700;
+            color: #2575fc;
+            font-size: 14px;
+        }
+        
+        .checkbox-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .custom-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .custom-checkbox.checked {
+            background-color: #2575fc;
+            border-color: #2575fc;
+        }
+        
+        .custom-checkbox.checked::after {
+            content: "✓";
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .form-group textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        
+        .summary {
+            padding: 20px;
+            background-color: #f0f5ff;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .summary h3 {
+            margin-bottom: 15px;
+            color: #2575fc;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .summary-total {
+            font-weight: 700;
+            font-size: 18px;
+            color: #2575fc;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #2575fc;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 117, 252, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-success {
+            background: #28a745;
+        }
+        
+        .client-list {
+            margin-top: 20px;
+        }
+        
+        .client-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #2575fc;
+        }
+        
+        .client-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .client-name {
+            font-weight: 700;
+            color: #2575fc;
+            font-size: 16px;
+        }
+        
+        .client-budget {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .client-date {
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .client-actions {
+            margin-top: 10px;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        /* Novo CSS para o Modal de Explicação */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+            padding-top: 60px;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto; /* 5% from the top and centered */
+            padding: 20px;
+            border: 1px solid #888;
+            width: 90%; /* Ajuste para melhor visualização em telas pequenas */
+            max-width: 600px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2), 0 6px 20px 0 rgba(0,0,0,0.19);
+            position: relative;
+            white-space: pre-wrap; /* Mantém as quebras de linha no texto da descrição */
+            text-align: left; /* Alinha o texto da descrição à esquerda */
+        }
+        
+        .modal-content h3 {
+            color: #6a11cb;
+            margin-bottom: 15px;
+            font-size: 20px;
+            text-align: center;
+        }
+
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: #000;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .categories, .tabs {
+                flex-direction: column;
+            }
+            
+            th, td {
+                padding: 8px;
+                font-size: 12px;
+            }
+            
+            .service-name {
+                width: 30%;
+            }
+
+             .modal-content {
+                 margin: 20% auto;
+                 width: 95%;
+             }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Sistema de Orçamentos PWA</h1>
+            <p>Crie orçamentos personalizados e gerencie seus clientes</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="orcamento">Novo Orçamento</button>
+            <button class="tab-btn" data-tab="clientes">Clientes Cadastrados</button>
+            <button class="tab-btn" data-tab="cadastro">Cadastrar Cliente</button>
+        </div>
+        
+        <div class="tab-content active" id="orcamento-tab">
+            <div class="form-group">
+                <label for="cliente-select">Selecionar Cliente:</label>
+                <select id="cliente-select" class="form-control">
+                    <option value="">-- Selecione um cliente --</option>
+                </select>
+            </div>
+            
+            <div class="categories">
+                <button class="category-btn active" data-category="basico">PWA Básico</button>
+                <button class="category-btn" data-category="intermediario">PWA Intermediário</button>
+                <button class="category-btn" data-category="avancado">PWA Avançado</button>
+            </div>
+            
+            <div class="table-container">
+                <table id="basico-table">
+                    <thead>
+                        <tr>
+                            <th class="service-name">Item</th>
+                            <th>Valor Mínimo</th>
+                            <th>Valor Máximo</th>
+                            <th>Selecionar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="service-name">Páginas simples (cada)</td>
+                            <td class="price">R$ 80,00</td>
+                            <td class="price">R$ 180,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="basico" data-item="paginas-simples" data-min="80" data-max="180"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Design responsivo básico</td>
+                            <td class="price">R$ 120,00</td>
+                            <td class="price">R$ 300,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="basico" data-item="design-basico" data-min="120" data-max="300"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Configuração PWA</td>
+                            <td class="price">R$ 100,00</td>
+                            <td class="price">R$ 250,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="basico" data-item="config-pwa" data-min="100" data-max="250"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Cache básico</td>
+                            <td class="price">R$ 60,00</td>
+                            <td class="price">R$ 150,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="basico" data-item="cache-basico" data-min="60" data-max="150"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Formulário de contato</td>
+                            <td class="price">R$ 80,00</td>
+                            <td class="price">R$ 200,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="basico" data-item="formulario-contato" data-min="80" data-max="200"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Integração com WhatsApp</td>
+                            <td class="price">R$ 30,00</td>
+                            <td class="price">R$ 80,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="basico" data-item="whatsapp" data-min="30" data-max="80"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Player de vídeo YouTube</td>
+                            <td class="price">R$ 60,00</td>
+                            <td class="price">R$ 150,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="basico" data-item="player-video" data-min="60" data-max="150"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Lista de módulos do YouTube</td>
+                            <td class="price">R$ 90,00</td>
+                            <td class="price">R$ 250,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="basico" data-item="modulos-youtube" data-min="90" data-max="250"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">SEO inicial</td>
+                            <td class="price">R$ 60,00</td>
+                            <td class="price">R$ 180,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="basico" data-item="seo-inicial" data-min="60" data-max="180"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Deploy + hospedagem</td>
+                            <td class="price">R$ 90,00</td>
+                            <td class="price">R$ 250,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="basico" data-item="deploy-hospedagem" data-min="90" data-max="250"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Ajustes + suporte inicial</td>
+                            <td class="price">R$ 60,00</td>
+                            <td class="price">R$ 180,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="basico" data-item="ajustes-suporte" data-min="60" data-max="180"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <table id="intermediario-table" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th class="service-name">Item</th>
+                            <th>Valor Mínimo</th>
+                            <th>Valor Máximo</th>
+                            <th>Selecionar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="service-name">Páginas intermediárias (cada)</td>
+                            <td class="price">R$ 120,00</td>
+                            <td class="price">R$ 300,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="intermediario" data-item="paginas-intermediarias" data-min="120" data-max="300"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Design custom</td>
+                            <td class="price">R$ 300,00</td>
+                            <td class="price">R$ 900,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="intermediario" data-item="design-custom" data-min="300" data-max="900"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Login + cadastro</td>
+                            <td class="price">R$ 400,00</td>
+                            <td class="price">R$ 1.200,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="intermediario" data-item="login-cadastro" data-min="400" data-max="1200"></div>
+                            </td>
+                        </tr>
+                        </tbody>
+                </table>
+                
+                <table id="avancado-table" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th class="service-name">Item</th>
+                            <th>Valor Mínimo</th>
+                            <th>Valor Máximo</th>
+                            <th>Selecionar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="service-name">Telas avançadas (cada)</td>
+                            <td class="price">R$ 250,00</td>
+                            <td class="price">R$ 800,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="telas-avancadas" data-min="250" data-max="800"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Design premium (UI/UX)</td>
+                            <td class="price">R$ 800,00</td>
+                            <td class="price">R$ 2.500,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="design-premium" data-min="800" data-max="2500"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Áreas logadas complexas</td>
+                            <td class="price">R$ 800,00</td>
+                            <td class="price">R$ 2.500,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="areas-logadas-complexas" data-min="800" data-max="2500"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Perfis, roles, permissões</td>
+                            <td class="price">R$ 1.000,00</td>
+                            <td class="price">R$ 3.500,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="perfis-roles-permissoes" data-min="1000" data-max="3500"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Progresso avançado</td>
+                            <td class="price">R$ 300,00</td>
+                            <td class="price">R$ 900,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="progresso-avancado" data-min="300" data-max="900"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Gamificação completa</td>
+                            <td class="price">R$ 1.500,00</td>
+                            <td class="price">R$ 5.000,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="gamificacao-completa" data-min="1500" data-max="5000"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">IA integrada</td>
+                            <td class="price">R$ 2.000,00</td>
+                            <td class="price">R$ 6.000,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="ia-integrada" data-min="2000" data-max="6000"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Dashboards avançados</td>
+                            <td class="price">R$ 1.200,00</td>
+                            <td class="price">R$ 4.000,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="dashboards-avancados" data-min="1200" data-max="4000"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">IndexedDB avançado</td>
+                            <td class="price">R$ 400,00</td>
+                            <td class="price">R$ 1.500,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="indexeddb-avancado" data-min="400" data-max="1500"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Offline completo (Full Offline)</td>
+                            <td class="price">R$ 1.500,00</td>
+                            <td class="price">R$ 4.000,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="offline-completo" data-min="1500" data-max="4000"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Sincronização online/offline</td>
+                            <td class="price">R$ 2.000,00</td>
+                            <td class="price">R$ 6.000,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="sincronizacao-online-offline" data-min="2000" data-max="6000"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Push avançado</td>
+                            <td class="price">R$ 500,00</td>
+                            <td class="price">R$ 1.800,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="push-avancado" data-min="500" data-max="1800"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Integrações de pagamento</td>
+                            <td class="price">R$ 700,00</td>
+                            <td class="price">R$ 2.000,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="integracoes-pagamento" data-min="700" data-max="2000"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Integrações pesadas de API</td>
+                            <td class="price">R$ 1.500,00</td>
+                            <td class="price">R$ 5.000,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="integracoes-api-pesadas" data-min="1500" data-max="5000"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Sistema multiusuário</td>
+                            <td class="price">R$ 3.000,00</td>
+                            <td class="price">R$ 9.000,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="sistema-multiusuario" data-min="3000" data-max="9000"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Chats, fóruns, comunidade</td>
+                            <td class="price">R$ 1.800,00</td>
+                            <td class="price">R$ 5.500,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="chats-comunidade" data-min="1800" data-max="5500"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Admin completo</td>
+                            <td class="price">R$ 1.500,00</td>
+                            <td class="price">R$ 4.500,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="avancado" data-item="admin-completo" data-min="1500" data-max="4500"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="summary">
+                <h3>Resumo do Orçamento</h3>
+                <div id="summary-items">
+                    </div>
+                <div class="summary-item summary-total">
+                    <span>Total Estimado:</span>
+                    <span id="total-estimado">R$ 0,00</span>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="observacoes">Observações:</label>
+                <textarea id="observacoes" placeholder="Adicione observações sobre este orçamento..."></textarea>
+            </div>
+            
+            <button class="btn btn-success" id="salvar-orcamento">Salvar Orçamento</button>
+            <button class="btn" id="limpar-orcamento">Limpar Seleção</button>
+        </div>
+        
+        <div class="tab-content" id="clientes-tab">
+            <h2>Clientes Cadastrados</h2>
+            <div id="clientes-lista" class="client-list">
+                </div>
+        </div>
+        
+        <div class="tab-content" id="cadastro-tab">
+            <h2>Cadastrar Novo Cliente</h2>
+            <div class="form-group">
+                <label for="nome-cliente">Nome do Cliente:</label>
+                <input type="text" id="nome-cliente" placeholder="Digite o nome completo">
+            </div>
+            <div class="form-group">
+                <label for="email-cliente">E-mail:</label>
+                <input type="email" id="email-cliente" placeholder="Digite o e-mail">
+            </div>
+            <div class="form-group">
+                <label for="telefone-cliente">Telefone:</label>
+                <input type="text" id="telefone-cliente" placeholder="Digite o telefone">
+            </div>
+            <div class="form-group">
+                <label for="empresa-cliente">Empresa:</label>
+                <input type="text" id="empresa-cliente" placeholder="Digite o nome da empresa">
+            </div>
+            <div class="form-group">
+                <label for="observacoes-cliente">Observações:</label>
+                <textarea id="observacoes-cliente" placeholder="Observações sobre o cliente..."></textarea>
+            </div>
+            <button class="btn btn-success" id="salvar-cliente">Salvar Cliente</button>
+        </div>
+    </div>
+
+    <div id="explanation-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3 id="modal-title"></h3>
+            <p id="modal-text"></p>
+        </div>
+    </div>
+
+    <script>
+        // Inicializar o banco de dados Dexie
+        const db = new Dexie("OrcamentosDB");
+        
+        db.version(1).stores({
+            clientes: '++id, nome, email, telefone, empresa, observacoes, dataCadastro',
+            orcamentos: '++id, clienteId, itens, totalMin, totalMax, observacoes, dataCriacao'
+        });
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos da interface
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const categoryBtns = document.querySelectorAll('.category-btn');
+            const tables = {
+                basico: document.getElementById('basico-table'),
+                intermediario: document.getElementById('intermediario-table'),
+                avancado: document.getElementById('avancado-table')
+            };
+            
+            const checkboxes = document.querySelectorAll('.custom-checkbox');
+            const summaryItems = document.getElementById('summary-items');
+            const totalEstimado = document.getElementById('total-estimado');
+            const clienteSelect = document.getElementById('cliente-select');
+            const salvarOrcamentoBtn = document.getElementById('salvar-orcamento');
+            const limparOrcamentoBtn = document.getElementById('limpar-orcamento');
+            const salvarClienteBtn = document.getElementById('salvar-cliente');
+            const clientesLista = document.getElementById('clientes-lista');
+
+            // Novos elementos do Modal
+            const explanationModal = document.getElementById('explanation-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalText = document.getElementById('modal-text');
+            const closeBtn = document.querySelector('.close-btn');
+
+            // Definições das explicações dos serviços (ATUALIZADO PARA O NOVO FORMATO)
+            const SERVICE_EXPLANATIONS = {
+                // PWA Básico
+                'paginas-simples': {
+                    name: 'Páginas simples (cada)',
+                    explanation: 'Descrição: Páginas estáticas com texto e imagens para apresentar informações básicas.\nFinalidade: Exibir conteúdo institucional ou informativo.\nImpacto: Melhora a organização e dá sensação de app completo.\nManutenção: Baixa — só quando o cliente altera o conteúdo.\nComplexidade: Baixa.'
+                },
+                'design-basico': {
+                    name: 'Design responsivo básico',
+                    explanation: 'Descrição: Adaptação visual da interface para funcionar em qualquer tela (desktop, tablet, celular) utilizando layouts padrão.\nFinalidade: Garantir usabilidade em todos os dispositivos.\nImpacto: Aumenta o alcance e a satisfação do usuário mobile.\nManutenção: Média — ocasionalmente exige ajustes finos.\nComplexidade: Baixa a Média.'
+                },
+                'config-pwa': {
+                    name: 'Configuração PWA',
+                    explanation: 'Descrição: Configuração do Service Worker e Manifest para permitir a instalação na tela inicial e funcionalidades offline básicas.\nFinalidade: Transformar o site em um aplicativo instalável.\nImpacto: Retenção de usuários (ícone na tela inicial) e acesso rápido.\nManutenção: Baixa — ajustes no início do projeto.\nComplexidade: Baixa.'
+                },
+                'cache-basico': {
+                    name: 'Cache básico',
+                    explanation: 'Descrição: Armazenamento de arquivos estáticos (CSS, JS, imagens) no dispositivo do usuário.\nFinalidade: Permitir o carregamento instantâneo de telas já visitadas e acesso offline básico.\nImpacto: Acelera o tempo de carregamento e melhora a experiência offline.\nManutenção: Baixa.\nComplexidade: Baixa.'
+                },
+                'formulario-contato': {
+                    name: 'Formulário de contato',
+                    explanation: 'Descrição: Implementação de um formulário simples para coleta de dados ou mensagens (integração via e-mail ou backend simples).\nFinalidade: Captura de leads e comunicação direta.\nImpacto: Gera oportunidades de negócio para o cliente.\nManutenção: Média — monitoramento de falhas de envio.\nComplexidade: Baixa.'
+                },
+                'whatsapp': {
+                    name: 'Integração com WhatsApp',
+                    explanation: 'Descrição: Adição de um botão flutuante para contato direto via WhatsApp.\nFinalidade: Oferecer um canal de comunicação imediato e familiar.\nImpacto: Agiliza o atendimento ao cliente.\nManutenção: Baixa.\nComplexidade: Baixa.'
+                },
+                'player-video': {
+                    name: 'Player de vídeo YouTube',
+                    explanation: 'Descrição: Incorporação de vídeos do YouTube em páginas específicas.\nFinalidade: Apresentação de conteúdo audiovisual de forma simples.\nImpacto: Enriquecimento do conteúdo sem sobrecarregar a hospedagem.\nManutenção: Baixa.\nComplexidade: Baixa.'
+                },
+                'modulos-youtube': {
+                    name: 'Lista de módulos do YouTube',
+                    explanation: 'Descrição: Integração com a API do YouTube para exibir uma galeria dinâmica de vídeos de um canal ou playlist.\nFinalidade: Manter o conteúdo audiovisual atualizado automaticamente.\nImpacto: Mais dinamismo e redução de trabalho manual.\nManutenção: Média — depende da estabilidade da API do YouTube.\nComplexidade: Média.'
+                },
+                'seo-inicial': {
+                    name: 'SEO inicial',
+                    explanation: 'Descrição: Configuração de metatags essenciais (título, descrição, Open Graph) e URLs amigáveis.\nFinalidade: Preparar o PWA para ser indexado e ranquear no Google.\nImpacto: Melhora a visibilidade inicial nos motores de busca.\nManutenção: Baixa — ajustes feitos uma única vez.\nComplexidade: Baixa.'
+                },
+                'deploy-hospedagem': {
+                    name: 'Deploy + hospedagem',
+                    explanation: 'Descrição: Processo de colocar o código no servidor e configurar o ambiente (domínio, SSL, CDN).\nFinalidade: Tornar o PWA acessível ao público na internet.\nImpacto: Disponibilidade e segurança do aplicativo.\nManutenção: Média — monitoramento do servidor.\nComplexidade: Baixa a Média (depende da infraestrutura).'
+                },
+                'ajustes-suporte': {
+                    name: 'Ajustes + suporte inicial',
+                    explanation: 'Descrição: Período de tempo para pequenos ajustes e correção de bugs após a entrega inicial.\nFinalidade: Garantir a estabilidade e a satisfação nos primeiros dias de uso.\nImpacto: Minimiza problemas pós-lançamento.\nManutenção: N/A (serviço inicial).\nComplexidade: N/A (pacote de horas).'
+                },
+                // PWA Intermediário
+                'paginas-intermediarias': {
+                    name: 'Páginas intermediárias (cada)',
+                    explanation: 'Descrição: Páginas com elementos dinâmicos, interações ou lógica de apresentação de dados (ex: filtros simples, listas dinâmicas).\nFinalidade: Oferecer mais interatividade ao usuário.\nImpacto: Melhora a experiência de navegação e busca por conteúdo.\nManutenção: Média.\nComplexidade: Média.'
+                },
+                'design-custom': {
+                    name: 'Design custom',
+                    explanation: 'Descrição: Criação de um layout visual único e personalizado, baseado no branding e briefing do cliente, fugindo dos templates padrões.\nFinalidade: Estabelecer uma identidade visual forte e profissional.\nImpacto: Diferenciação no mercado e maior credibilidade.\nManutenção: Média.\nComplexidade: Média.'
+                },
+                'login-cadastro': {
+                    name: 'Login + cadastro',
+                    explanation: 'Descrição: Implementação de sistema de autenticação de usuários (login/logout) e criação de novas contas, com armazenamento em banco de dados.\nFinalidade: Restringir acesso a áreas privadas e personalizar a experiência.\nImpacto: Permite a construção de comunidades e serviços exclusivos.\nManutenção: Alta — gestão de senhas e segurança.\nComplexidade: Média a Alta.'
+                },
+                // PWA Avançado
+                'telas-avancadas': {
+                    name: 'Telas avançadas (cada)',
+                    explanation: 'Descrição: Telas com grande volume de dados, editores complexos, gráficos interativos ou mapas.\nFinalidade: Exibir e manipular informações complexas de forma eficiente.\nImpacto: Capacidade de gerenciar grandes fluxos de trabalho dentro do app.\nManutenção: Alta.\nComplexidade: Alta.'
+                },
+                'design-premium': {
+                    name: 'Design premium (UI/UX)',
+                    explanation: 'Descrição: Processo completo de User Experience (UX) e User Interface (UI) para a melhor usabilidade e estética.\nFinalidade: Garantir que o aplicativo seja intuitivo, eficiente e visualmente impecável.\nImpacto: Altíssima satisfação do usuário, maior taxa de conversão e menor suporte.\nManutenção: Baixa a Média.\nComplexidade: Alta.'
+                },
+                'areas-logadas-complexas': {
+                    name: 'Áreas logadas complexas',
+                    explanation: 'Descrição: Seções restritas com múltiplas funcionalidades, fluxo de trabalho e diferentes tipos de formulários/interações (ex: área de membros com sub-sistemas).\nFinalidade: Oferecer um portal de serviços ou gestão robusto para usuários logados.\nImpacto: Centralização de serviços e aumento da proposta de valor.\nManutenção: Alta.\nComplexidade: Alta.'
+                },
+                'perfis-roles-permissoes': {
+                    name: 'Perfis, roles, permissões',
+                    explanation: 'Descrição: Criação de diferentes níveis de usuário (ex: Admin, Gerente, Cliente) com acesso e permissões variadas (ACL).\nFinalidade: Controlar rigidamente o que cada usuário pode ver e fazer no sistema (segurança).\nImpacto: Conformidade, segurança e controle total sobre a gestão de dados.\nManutenção: Média.\nComplexidade: Alta.'
+                },
+                'progresso-avancado': {
+                    name: 'Progresso avançado',
+                    explanation: 'Descrição: Controle detalhado de progresso, com porcentagens, marcos concluídos, históricos e certificados (ideal para EAD ou projetos).\nFinalidade: Motivar e guiar o usuário em longos fluxos de trabalho ou aprendizado.\nImpacto: Melhora a retenção e a taxa de conclusão de tarefas.\nManutenção: Média.\nComplexidade: Média a Alta.'
+                },
+                'gamificacao-completa': {
+                    name: 'Gamificação completa',
+                    explanation: 'Descrição: Implementação de pontuações, medalhas, rankings e desafios para aumentar o engajamento do usuário.\nFinalidade: Tornar o uso do aplicativo divertido e viciante.\nImpacto: Altíssima retenção e fidelização de clientes.\nManutenção: Alta (monitoramento e criação de novos desafios).\nComplexidade: Alta.'
+                },
+                'ia-integrada': {
+                    name: 'IA integrada',
+                    explanation: 'Descrição: Conexão com serviços de Inteligência Artificial para gerar texto, oferecer recomendações ou criar um chatbot avançado.\nFinalidade: Automatizar tarefas e oferecer uma experiência personalizada e inteligente.\nImpacto: Redução de custos operacionais e inovações no serviço.\nManutenção: Alta (dependência de APIs externas).\nComplexidade: Altíssima.'
+                },
+                'dashboards-avancados': {
+                    name: 'Dashboards avançados',
+                    explanation: 'Descrição: Painéis de controle robustos com gráficos em tempo real, filtros complexos e relatórios para tomada de decisão.\nFinalidade: Fornecer visibilidade total sobre métricas e performance do negócio.\nImpacto: Permite decisões rápidas e baseadas em dados (Data-Driven).\nManutenção: Alta (integração e processamento de dados).\nComplexidade: Alta.'
+                },
+                'indexeddb-avancado': {
+                    name: 'IndexedDB avançado',
+                    explanation: 'Descrição: Uso intensivo do IndexedDB para armazenar grandes volumes de dados localmente (catálogo, histórico) para performance offline.\nFinalidade: Garantir velocidade de acesso e robustez do modo offline.\nImpacto: Carregamento instantâneo de dados mesmo sem rede.\nManutenção: Média (gestão de migração de schemas).\nComplexidade: Média a Alta.'
+                },
+                'offline-completo': {
+                    name: 'Offline completo (Full Offline)',
+                    explanation: 'Descrição: O app pode ser totalmente usado mesmo sem internet, acessando todas as telas e dados pré-sincronizados.\nFinalidade: Oferecer usabilidade em locais com conectividade ruim ou inexistente.\nImpacto: Aumenta a usabilidade e a satisfação do usuário em campo.\nManutenção: Alta (complexidade da estratégia de cache).\nComplexidade: Alta.'
+                },
+                'sincronizacao-online-offline': {
+                    name: 'Sincronização online/offline',
+                    explanation: 'Descrição: Sistema que gerencia e envia automaticamente as alterações feitas offline para o servidor quando a internet retorna, resolvendo conflitos.\nFinalidade: Garantir a integridade dos dados e evitar perdas de informação.\nImpacto: Permite que o trabalho continue ininterruptamente.\nManutenção: Altíssima (lógica de resolução de conflitos).\nComplexidade: Altíssima.'
+                },
+                'push-avancado': {
+                    name: 'Push avançado',
+                    explanation: 'Descrição: Notificações com segmentação, ações interativas e conteúdo altamente personalizado (ex: lembretes de compra, alertas de sistema).\nFinalidade: Reengajar usuários e enviar comunicações estratégicas.\nImpacto: Aumenta a retenção e o retorno ao aplicativo.\nManutenção: Média (configuração de gateways e segmentação).\nComplexidade: Média.'
+                },
+                'integracoes-pagamento': {
+                    name: 'Integrações de pagamento',
+                    explanation: 'Descrição: Conexão com plataformas como PagSeguro, Stripe ou Mercado Pago para processar transações financeiras.\nFinalidade: Habilitar vendas e cobranças dentro do PWA.\nImpacto: Permite monetização e e-commerce.\nManutenção: Alta (monitoramento de transações e segurança).\nComplexidade: Média a Alta.'
+                },
+                'integracoes-api-pesadas': {
+                    name: 'Integrações pesadas de API',
+                    explanation: 'Descrição: Conexão complexa com sistemas legados (ERP, CRM) ou APIs com alta exigência de segurança, volume e performance.\nFinalidade: Conectar o PWA a sistemas de gestão internos críticos do cliente.\nImpacto: Sincronização de dados em tempo real e automação de processos.\nManutenção: Altíssima.\nComplexidade: Altíssima.'
+                },
+                'sistema-multiusuario': {
+                    name: 'Sistema multiusuário',
+                    explanation: 'Descrição: Estrutura para que vários usuários de diferentes empresas/grupos usem a mesma plataforma de forma isolada (Multi-tenancy).\nFinalidade: Criar um SaaS (Software as a Service) ou um portal para parceiros.\nImpacto: Permite escalar o negócio do cliente para múltiplos clientes.\nManutenção: Altíssima (separação e segurança de dados).\nComplexidade: Altíssima.'
+                },
+                'chats-comunidade': {
+                    name: 'Chats, fóruns, comunidade',
+                    explanation: 'Descrição: Implementação de sistemas de comunicação em tempo real (chat) ou assíncronos (fóruns/comunidade) dentro do PWA.\nFinalidade: Fomentar a interação social e o suporte entre usuários.\nImpacto: Cria um ecossistema próprio e aumenta o tempo de permanência.\nManutenção: Altíssima (servidores de WebSockets e moderação).\nComplexidade: Altíssima.'
+                },
+                'admin-completo': {
+                    name: 'Admin completo',
+                    explanation: 'Descrição: Painel robusto para gerenciar todos os dados, usuários, configurações e conteúdo (CMS) do PWA, com auditoria e relatórios.\nFinalidade: Dar controle total da plataforma para a equipe administrativa do cliente.\nImpacto: Gestão eficiente do conteúdo e do negócio.\nManutenção: Média a Alta.\nComplexidade: Alta.'
+                },
+            };
+            
+            // Estado das seleções
+            const selecoes = {};
+            
+            // Carregar clientes no select
+            carregarClientes();
+            
+            // Alternar entre abas
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tab = this.getAttribute('data-tab');
+                    
+                    // Atualizar botões ativos
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Mostrar conteúdo correto
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === `${tab}-tab`) {
+                            content.classList.add('active');
+                        }
+                    });
+                    
+                    // Se for a aba de clientes, carregar a lista
+                    if (tab === 'clientes') {
+                        carregarListaClientes();
+                    }
+                });
+            });
+            
+            // Alternar entre categorias
+            categoryBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    
+                    // Atualizar botões ativos
+                    categoryBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Mostrar tabela correta
+                    for (const table in tables) {
+                        tables[table].style.display = table === category ? 'table' : 'none';
+                    }
+                });
+            });
+            
+            // Atualizar resumo
+            function atualizarResumo() {
+                summaryItems.innerHTML = '';
+                let totalMin = 0;
+                let totalMax = 0;
+                
+                for (const service in selecoes) {
+                    for (const item in selecoes[service]) {
+                        if (selecoes[service][item]) {
+                            const checkbox = document.querySelector(`[data-service="${service}"][data-item="${item}"]`);
+                            const min = parseFloat(checkbox.getAttribute('data-min'));
+                            const max = parseFloat(checkbox.getAttribute('data-max'));
+                            const itemName = checkbox.closest('tr').querySelector('.service-name').textContent;
+                            
+                            totalMin += min;
+                            totalMax += max;
+                            
+                            const summaryItem = document.createElement('div');
+                            summaryItem.className = 'summary-item';
+                            summaryItem.innerHTML = `
+                                <span>${itemName}</span>
+                                <span>R$ ${min.toFixed(2)}</span>
+                            `;
+                            summaryItems.appendChild(summaryItem);
+                        }
+                    }
+                }
+                
+                if (totalMin === 0 && totalMax === 0) {
+                    totalEstimado.textContent = 'R$ 0,00';
+                } else {
+                    totalEstimado.textContent = `R$ ${totalMin.toFixed(2)} - R$ ${totalMax.toFixed(2)}`;
+                }
+            }
+            
+            // Adicionar evento de clique aos checkboxes
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('click', function() {
+                    const service = this.getAttribute('data-service');
+                    const item = this.getAttribute('data-item');
+                    
+                    // Inicializar serviço se não existir
+                    if (!selecoes[service]) {
+                        selecoes[service] = {};
+                    }
+                    
+                    // Alternar estado
+                    selecoes[service][item] = !selecoes[service][item];
+                    
+                    // Alternar classe checked
+                    this.classList.toggle('checked');
+                    
+                    // Atualizar resumo
+                    atualizarResumo();
+                });
+            });
+
+            // Adicionar evento de clique aos nomes dos serviços (class service-name)
+            document.querySelectorAll('.service-name').forEach(serviceNameCell => {
+                serviceNameCell.addEventListener('click', function() {
+                    // Encontra o checkbox customizado na mesma linha para pegar o data-item
+                    const checkbox = this.closest('tr').querySelector('.custom-checkbox');
+                    
+                    if (checkbox) {
+                        const dataItem = checkbox.getAttribute('data-item');
+                        const explanation = SERVICE_EXPLANATIONS[dataItem];
+                        
+                        if (explanation) {
+                            // Quebrar a string de explicação por quebras de linha para formatar o modal
+                            const formattedExplanation = explanation.explanation.split('\n').join('<br>');
+                            
+                            modalTitle.textContent = explanation.name;
+                            modalText.innerHTML = formattedExplanation; // Usar innerHTML para interpretar <br>
+                            explanationModal.style.display = 'block';
+                        } else {
+                            // Caso não tenha explicação cadastrada
+                            modalTitle.textContent = this.textContent;
+                            modalText.innerHTML = 'Explicação detalhada não cadastrada para este item. Por favor, entre em contato para mais informações.';
+                            explanationModal.style.display = 'block';
+                        }
+                    }
+                });
+            });
+            
+            // Fechar modal ao clicar no botão de fechar (X)
+            closeBtn.addEventListener('click', function() {
+                explanationModal.style.display = 'none';
+            });
+
+            // Fechar modal ao clicar fora dele
+            window.addEventListener('click', function(event) {
+                if (event.target == explanationModal) {
+                    explanationModal.style.display = 'none';
+                }
+            });
+            
+            // Carregar clientes no select
+            async function carregarClientes() {
+                try {
+                    const clientes = await db.clientes.toArray();
+                    clienteSelect.innerHTML = '<option value="">-- Selecione um cliente --</option>';
+                    
+                    clientes.forEach(cliente => {
+                        const option = document.createElement('option');
+                        option.value = cliente.id;
+                        option.textContent = `${cliente.nome} - ${cliente.empresa || 'Sem empresa'}`;
+                        clienteSelect.appendChild(option);
+                    });
+                } catch (error) {
+                    console.error('Erro ao carregar clientes:', error);
+                }
+            }
+            
+            // Carregar lista de clientes
+            async function carregarListaClientes() {
+                try {
+                    const clientes = await db.clientes.toArray();
+                    clientesLista.innerHTML = '';
+                    
+                    if (clientes.length === 0) {
+                        clientesLista.innerHTML = '<p>Nenhum cliente cadastrado ainda.</p>';
+                        return;
+                    }
+                    
+                    clientes.forEach(cliente => {
+                        const clienteCard = document.createElement('div');
+                        clienteCard.className = 'client-card';
+                        
+                        const data = new Date(cliente.dataCadastro);
+                        const dataFormatada = data.toLocaleDateString('pt-BR');
+                        
+                        clienteCard.innerHTML = `
+                            <div class="client-header">
+                                <div class="client-name">${cliente.nome}</div>
+                                <div class="client-date">Cadastrado em: ${dataFormatada}</div>
+                            </div>
+                            <div class="client-info">
+                                <div><strong>E-mail:</strong> ${cliente.email || 'Não informado'}</div>
+                                <div><strong>Telefone:</strong> ${cliente.telefone || 'Não informado'}</div>
+                                <div><strong>Empresa:</strong> ${cliente.empresa || 'Não informada'}</div>
+                                ${cliente.observacoes ? `<div><strong>Observações:</strong> ${cliente.observacoes}</div>` : ''}
+                            </div>
+                            <div class="client-actions">
+                                <button class="btn btn-small btn-selecionar" data-id="${cliente.id}">Selecionar para Orçamento</button>
+                                <button class="btn btn-small btn-secondary btn-excluir" data-id="${cliente.id}">Excluir</button>
+                            </div>
+                        `;
+                        
+                        clientesLista.appendChild(clienteCard);
+                    });
+                    
+                    // Adicionar eventos aos botões
+                    document.querySelectorAll('.btn-selecionar').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const clienteId = this.getAttribute('data-id');
+                            // Mudar para aba de orçamento e selecionar o cliente
+                            document.querySelector('[data-tab="orcamento"]').click();
+                            clienteSelect.value = clienteId;
+                        });
+                    });
+                    
+                    document.querySelectorAll('.btn-excluir').forEach(btn => {
+                        btn.addEventListener('click', async function() {
+                            const clienteId = parseInt(this.getAttribute('data-id'));
+                            if (confirm('Tem certeza que deseja excluir este cliente?')) {
+                                try {
+                                    await db.clientes.delete(clienteId);
+                                    carregarListaClientes();
+                                    carregarClientes();
+                                } catch (error) {
+                                    console.error('Erro ao excluir cliente:', error);
+                                    alert('Erro ao excluir cliente.');
+                                }
+                            }
+                        });
+                    });
+                    
+                } catch (error) {
+                    console.error('Erro ao carregar lista de clientes:', error);
+                }
+            }
+            
+            // Salvar cliente
+            salvarClienteBtn.addEventListener('click', async function() {
+                const nome = document.getElementById('nome-cliente').value;
+                const email = document.getElementById('email-cliente').value;
+                const telefone = document.getElementById('telefone-cliente').value;
+                const empresa = document.getElementById('empresa-cliente').value;
+                const observacoes = document.getElementById('observacoes-cliente').value;
+                
+                if (!nome) {
+                    alert('Por favor, informe o nome do cliente.');
+                    return;
+                }
+                
+                try {
+                    await db.clientes.add({
+                        nome,
+                        email,
+                        telefone,
+                        empresa,
+                        observacoes,
+                        dataCadastro: new Date()
+                    });
+                    
+                    alert('Cliente cadastrado com sucesso!');
+                    
+                    // Limpar formulário
+                    document.getElementById('nome-cliente').value = '';
+                    document.getElementById('email-cliente').value = '';
+                    document.getElementById('telefone-cliente').value = '';
+                    document.getElementById('empresa-cliente').value = '';
+                    document.getElementById('observacoes-cliente').value = '';
+                    
+                    // Recarregar selects
+                    carregarClientes();
+                    
+                } catch (error) {
+                    console.error('Erro ao salvar cliente:', error);
+                    alert('Erro ao salvar cliente.');
+                }
+            });
+            
+            // Salvar orçamento
+            salvarOrcamentoBtn.addEventListener('click', async function() {
+                const clienteId = parseInt(clienteSelect.value);
+                const observacoes = document.getElementById('observacoes').value;
+                
+                if (!clienteId) {
+                    alert('Por favor, selecione um cliente.');
+                    return;
+                }
+                
+                // Verificar se há itens selecionados
+                let itensSelecionados = [];
+                let totalMin = 0;
+                let totalMax = 0;
+                
+                for (const service in selecoes) {
+                    for (const item in selecoes[service]) {
+                        if (selecoes[service][item]) {
+                            const checkbox = document.querySelector(`[data-service="${service}"][data-item="${item}"]`);
+                            const min = parseFloat(checkbox.getAttribute('data-min'));
+                            const max = parseFloat(checkbox.getAttribute('data-max'));
+                            const itemName = checkbox.closest('tr').querySelector('.service-name').textContent;
+                            
+                            totalMin += min;
+                            totalMax += max;
+                            itensSelecionados.push({
+                                servico: service,
+                                item: item,
+                                nome: itemName,
+                                min: min,
+                                max: max
+                            });
+                        }
+                    }
+                }
+                
+                if (itensSelecionados.length === 0) {
+                    alert('Por favor, selecione pelo menos um item para o orçamento.');
+                    return;
+                }
+                
+                try {
+                    await db.orcamentos.add({
+                        clienteId: clienteId,
+                        itens: itensSelecionados,
+                        totalMin: totalMin,
+                        totalMax: totalMax,
+                        observacoes: observacoes,
+                        dataCriacao: new Date()
+                    });
+                    
+                    alert('Orçamento salvo com sucesso!');
+                    
+                    // Limpar seleção
+                    limparSelecao();
+                    
+                } catch (error) {
+                    console.error('Erro ao salvar orçamento:', error);
+                    alert('Erro ao salvar orçamento.');
+                }
+            });
+            
+            // Limpar seleção
+            limparOrcamentoBtn.addEventListener('click', limparSelecao);
+            
+            function limparSelecao() {
+                // Limpar seleções
+                for (const service in selecoes) {
+                    for (const item in selecoes[service]) {
+                        selecoes[service][item] = false;
+                    }
+                }
+                
+                // Limpar checkboxes
+                checkboxes.forEach(checkbox => {
+                    checkbox.classList.remove('checked');
+                });
+                
+                // Limpar resumo
+                atualizarResumo();
+                
+                // Limpar observações
+                document.getElementById('observacoes').value = '';
+            }
+        });
+    </script>
+</body>
+</html>
