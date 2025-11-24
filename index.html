@@ -6,6 +6,148 @@
     <title>Sistema de Orçamentos PWA</title>
     <script src="https://unpkg.com/dexie@3.2.1/dist/dexie.js"></script>
     <style>
+        /*
+        |--------------------------------------------------------------------------
+        | 1. Variáveis de Cores (Fácil Manutenção)
+        |--------------------------------------------------------------------------
+        */
+        :root {
+            /* Cores Claras */
+            --light-bg: #f5f7fa;
+            --light-container-bg: white;
+            --light-text: #333;
+            --light-text-secondary: #666;
+            --light-border: #eaeaea;
+            --light-shadow: rgba(0, 0, 0, 0.1);
+            --light-input-bg: white;
+            --light-table-header-bg: #f8f9fa;
+        
+            /* Cores Escuras (Dark Mode) */
+            --dark-bg: #121212; /* Fundo principal bem escuro */
+            --dark-container-bg: #1e1e1e; /* Fundo do container */
+            --dark-text: #f0f0f0; /* Texto claro */
+            --dark-text-secondary: #aaa;
+            --dark-border: #333;
+            --dark-shadow: rgba(255, 255, 255, 0.05);
+            --dark-input-bg: #2d2d2d;
+            --dark-table-header-bg: #282828;
+
+            /* Cores de Destaque */
+            --primary-color: #2575fc; /* Azul */
+            --primary-gradient-start: #6a11cb; /* Roxo */
+        }
+
+        /* Cores Atuais (Modo Claro Padrão) */
+        body {
+            background-color: var(--light-bg);
+            color: var(--light-text);
+            /* Transição para suavizar a mudança de tema */
+            transition: all 0.5s ease;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | 2. Dark Mode Overrides
+        |--------------------------------------------------------------------------
+        */
+        body.dark-mode {
+            background-color: var(--dark-bg);
+            color: var(--dark-text);
+        }
+
+        body.dark-mode .container {
+            background-color: var(--dark-container-bg);
+            box-shadow: 0 5px 15px var(--dark-shadow);
+        }
+        
+        body.dark-mode .tabs {
+            border-bottom: 1px solid var(--dark-border);
+            background-color: var(--dark-container-bg);
+        }
+
+        body.dark-mode .tab-btn {
+            color: var(--dark-text-secondary);
+        }
+        
+        body.dark-mode .tab-btn.active {
+            background-color: var(--dark-container-bg);
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+        
+        body.dark-mode .categories {
+            border-bottom: 1px solid var(--dark-border);
+        }
+        
+        body.dark-mode .category-btn {
+            color: var(--dark-text-secondary);
+        }
+
+        body.dark-mode .category-btn.active {
+            background-color: #383838;
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        body.dark-mode th {
+            background-color: var(--dark-table-header-bg);
+            color: var(--dark-text);
+        }
+
+        body.dark-mode td {
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        body.dark-mode .service-name {
+            color: var(--dark-text);
+        }
+        
+        body.dark-mode .form-group label {
+            color: var(--dark-text);
+        }
+        
+        body.dark-mode .form-group input, 
+        body.dark-mode .form-group textarea,
+        body.dark-mode select {
+            background-color: var(--dark-input-bg);
+            color: var(--dark-text);
+            border: 1px solid var(--dark-border);
+        }
+
+        body.dark-mode .summary {
+            background-color: #333333;
+        }
+        
+        body.dark-mode .summary-item {
+            border-bottom: 1px solid #555;
+            color: var(--dark-text-secondary);
+        }
+        
+        body.dark-mode .client-card {
+            background: #2d2d2d;
+            border-left-color: var(--primary-color);
+        }
+        
+        body.dark-mode .client-name {
+            color: var(--primary-color);
+        }
+        
+        body.dark-mode .client-budget,
+        body.dark-mode .client-info strong {
+            color: var(--dark-text);
+        }
+
+        body.dark-mode .modal-content {
+            background-color: var(--dark-container-bg);
+            border: 1px solid var(--dark-border);
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | 3. Base Mobile-First
+        |--------------------------------------------------------------------------
+        */
         * {
             margin: 0;
             padding: 0;
@@ -14,82 +156,73 @@
         }
         
         body {
-            background-color: #f5f7fa;
-            padding: 20px;
+            padding: 10px; /* Menor padding para mobile */
             min-height: 100vh;
         }
         
         .container {
-            max-width: 1200px;
             width: 100%;
             margin: 0 auto;
-            background-color: white;
+            background-color: var(--light-container-bg);
             border-radius: 10px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 3px 10px var(--light-shadow); /* Sombra mais leve */
             overflow: hidden;
         }
         
+        /* Gradiente animado mantido */
         .header {
-            /* Define um gradiente mais longo com múltiplos pontos de cor */
-            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 25%, #00c6ff 50%, #9900ff 75%, #6a11cb 100%);
-            background-size: 400% 400%; /* Aumenta o tamanho do background */
+            background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-color) 25%, #00c6ff 50%, #9900ff 75%, var(--primary-gradient-start) 100%);
+            background-size: 400% 400%;
             color: white;
-            padding: 25px;
+            padding: 20px;
             text-align: center;
-            /* Aplica a animação infinita */
             animation: gradient-shift 15s ease infinite; 
+            position: relative; /* Para o toggle */
         }
         
-        /* Define a animação para mover o background de 0% para 100% */
         @keyframes gradient-shift {
-            0% {
-                background-position: 0% 50%;
-            }
-            50% {
-                background-position: 100% 50%;
-            }
-            100% {
-                background-position: 0% 50%;
-            }
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
         
         .header h1 {
-            font-size: 28px;
-            margin-bottom: 10px;
+            font-size: 22px; /* Menor em mobile */
+            margin-bottom: 5px;
         }
         
         .header p {
+            font-size: 14px;
             opacity: 0.9;
-            max-width: 800px;
-            margin: 0 auto;
         }
         
         .tabs {
             display: flex;
-            border-bottom: 1px solid #eaeaea;
-            background-color: #f8f9fa;
+            flex-direction: column; /* Padrão mobile: vertical */
+            border-bottom: 1px solid var(--light-border);
+            background-color: var(--light-table-header-bg);
         }
         
         .tab-btn {
             flex: 1;
-            padding: 15px;
+            padding: 12px;
             background: none;
             border: none;
-            font-size: 16px;
+            font-size: 14px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
         }
         
         .tab-btn.active {
-            background-color: white;
-            color: #2575fc;
-            border-bottom: 3px solid #2575fc;
+            background-color: var(--light-container-bg);
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
         }
         
         .tab-content {
             display: none;
-            padding: 20px;
+            padding: 15px;
         }
         
         .tab-content.active {
@@ -98,16 +231,17 @@
         
         .categories {
             display: flex;
-            margin-bottom: 20px;
-            border-bottom: 1px solid #eaeaea;
+            flex-direction: column; /* Padrão mobile: vertical */
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--light-border);
         }
         
         .category-btn {
             flex: 1;
-            padding: 12px;
+            padding: 10px;
             background: none;
             border: none;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
@@ -115,54 +249,55 @@
         
         .category-btn.active {
             background-color: #f0f5ff;
-            color: #2575fc;
-            border-bottom: 3px solid #2575fc;
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
         }
         
         .table-container {
             overflow-x: auto;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
         
         table {
             width: 100%;
             border-collapse: collapse;
+            min-width: 500px; /* Garante que a tabela não fique esmagada e ative o scroll */
         }
         
         th, td {
-            padding: 12px;
+            padding: 8px 5px; /* Padding mais compacto */
             text-align: center;
-            border-bottom: 1px solid #eaeaea;
+            border-bottom: 1px solid var(--light-border);
+            font-size: 12px;
         }
         
         th {
-            background-color: #f8f9fa;
+            background-color: var(--light-table-header-bg);
             font-weight: 600;
-            color: #333;
+            color: var(--light-text);
         }
         
-        /* Tornar o nome do serviço clicável e visualmente distinto */
         .service-name {
             text-align: left;
             font-weight: 600;
-            color: #333;
-            width: 40%;
+            color: var(--light-text);
+            width: 50%; /* Prioriza o nome do serviço no espaço */
             cursor: pointer; 
             text-decoration: underline;
-            text-decoration-color: #2575fc;
+            text-decoration-color: var(--primary-color);
             text-underline-offset: 2px;
             transition: color 0.3s ease;
-            white-space: nowrap; /* Evita quebra de linha no nome do item */
+            white-space: nowrap; 
         }
         
         .service-name:hover {
-             color: #2575fc;
+             color: var(--primary-color);
         }
 
         .price {
             font-weight: 700;
-            color: #2575fc;
-            font-size: 14px;
+            color: var(--primary-color);
+            font-size: 13px;
         }
         
         .checkbox-container {
@@ -172,8 +307,8 @@
         }
         
         .custom-checkbox {
-            width: 20px;
-            height: 20px;
+            width: 18px; /* Menor em mobile */
+            height: 18px;
             border: 2px solid #ddd;
             border-radius: 4px;
             cursor: pointer;
@@ -184,15 +319,15 @@
         }
         
         .custom-checkbox.checked {
-            background-color: #2575fc;
-            border-color: #2575fc;
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
         }
         
         .custom-checkbox.checked::after {
             content: "✓";
             color: white;
             font-weight: bold;
-            font-size: 12px;
+            font-size: 10px;
         }
         
         .form-group {
@@ -203,15 +338,19 @@
             display: block;
             margin-bottom: 5px;
             font-weight: 600;
-            color: #333;
+            color: var(--light-text);
         }
         
-        .form-group input, .form-group textarea {
+        .form-group input, 
+        .form-group textarea, 
+        .form-group select {
             width: 100%;
             padding: 10px;
-            border: 1px solid #ddd;
+            border: 1px solid var(--light-border);
             border-radius: 5px;
             font-size: 14px;
+            background-color: var(--light-input-bg);
+            color: var(--light-text);
         }
         
         .form-group textarea {
@@ -220,51 +359,53 @@
         }
         
         .summary {
-            padding: 20px;
+            padding: 15px;
             background-color: #f0f5ff;
             border-radius: 8px;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
         
         .summary h3 {
-            margin-bottom: 15px;
-            color: #2575fc;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            font-size: 16px;
         }
         
         .summary-item {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 8px;
-            padding-bottom: 8px;
+            margin-bottom: 5px;
+            padding-bottom: 5px;
             border-bottom: 1px solid #e0e0e0;
+            font-size: 14px;
         }
         
         .summary-total {
             font-weight: 700;
-            font-size: 18px;
-            color: #2575fc;
+            font-size: 16px;
+            color: var(--primary-color);
             margin-top: 10px;
             padding-top: 10px;
-            border-top: 2px solid #2575fc;
+            border-top: 2px solid var(--primary-color);
         }
         
         .btn {
-            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-color) 100%);
             color: white;
             border: none;
-            padding: 12px 25px;
+            padding: 10px 20px;
             border-radius: 30px;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
-            margin-right: 10px;
-            margin-bottom: 10px;
+            margin-right: 8px;
+            margin-bottom: 8px;
         }
         
         .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(37, 117, 252, 0.4);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(37, 117, 252, 0.4);
         }
         
         .btn-secondary {
@@ -274,55 +415,59 @@
         .btn-success {
             background: #28a745;
         }
-        
-        .client-list {
-            margin-top: 20px;
-        }
-        
-        .client-card {
-            background: #f8f9fa;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 15px;
-            border-left: 4px solid #2575fc;
-        }
-        
-        .client-header {
+
+        /* Toggle Dark Mode CSS */
+        .dark-mode-toggle-container {
+            position: absolute;
+            top: 15px;
+            right: 15px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
-        }
-        
-        .client-name {
-            font-weight: 700;
-            color: #2575fc;
-            font-size: 16px;
-        }
-        
-        .client-budget {
-            font-weight: 600;
-            color: #333;
-        }
-        
-        .client-date {
-            color: #666;
-            font-size: 12px;
-        }
-        
-        .client-actions {
-            margin-top: 10px;
-        }
-        
-        .btn-small {
-            padding: 6px 12px;
-            font-size: 12px;
-            margin-right: 5px;
         }
 
-        /* Novo CSS para o Modal de Explicação */
+        .dark-mode-toggle {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-label {
+            width: 50px;
+            height: 26px;
+            background-color: #ccc;
+            border-radius: 50px;
+            position: relative;
+            padding: 2px;
+            cursor: pointer;
+            transition: background-color 0.4s;
+        }
+
+        .toggle-label:before {
+            content: '';
+            display: block;
+            width: 22px;
+            height: 22px;
+            background-color: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.4s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .dark-mode-toggle:checked + .toggle-label {
+            background-color: #5b5b5b; /* Cor quando Dark Mode está ativo */
+        }
+
+        .dark-mode-toggle:checked + .toggle-label:before {
+            transform: translateX(24px);
+            background-color: #fdd835; /* Cor do "Sol" no Dark Mode */
+        }
+        
+        /* Modal CSS */
         .modal {
-            display: none; /* Hidden by default */
+            display: none; 
             position: fixed;
             z-index: 1000;
             left: 0;
@@ -330,28 +475,29 @@
             width: 100%;
             height: 100%;
             overflow: auto;
-            background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
-            padding-top: 60px;
+            background-color: rgba(0,0,0,0.6); 
+            padding-top: 20px;
         }
 
         .modal-content {
-            background-color: #fefefe;
-            margin: 5% auto; /* 5% from the top and centered */
+            background-color: var(--light-container-bg);
+            color: var(--light-text);
+            margin: 10% auto; 
             padding: 20px;
             border: 1px solid #888;
-            width: 90%; /* Ajuste para melhor visualização em telas pequenas */
-            max-width: 600px;
+            width: 95%; 
+            max-width: 450px; /* Mais compacto para mobile */
             border-radius: 10px;
-            box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2), 0 6px 20px 0 rgba(0,0,0,0.19);
+            box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
             position: relative;
-            white-space: pre-wrap; /* Mantém as quebras de linha no texto da descrição */
-            text-align: left; /* Alinha o texto da descrição à esquerda */
+            white-space: pre-wrap; 
+            text-align: left; 
         }
         
         .modal-content h3 {
-            color: #6a11cb;
+            color: var(--primary-gradient-start);
             margin-bottom: 15px;
-            font-size: 20px;
+            font-size: 18px;
             text-align: center;
         }
 
@@ -364,35 +510,70 @@
 
         .close-btn:hover,
         .close-btn:focus {
-            color: #000;
+            color: var(--light-text);
             text-decoration: none;
             cursor: pointer;
         }
-        
-        @media (max-width: 768px) {
-            .categories, .tabs {
-                flex-direction: column;
+
+        body.dark-mode .close-btn:hover,
+        body.dark-mode .close-btn:focus {
+            color: var(--dark-text);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | 4. Desktop Overrides (Media Query Min-width)
+        |--------------------------------------------------------------------------
+        */
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            
+            .container {
+                max-width: 1200px;
+                box-shadow: 0 5px 15px var(--light-shadow);
+            }
+
+            /* Reseta para layout horizontal em desktop */
+            .tabs, .categories {
+                flex-direction: row;
+            }
+            
+            .header h1 {
+                font-size: 28px;
+            }
+            
+            .table-container {
+                overflow-x: hidden; /* Não precisa mais de scroll horizontal */
+            }
+            
+            table {
+                min-width: auto;
             }
             
             th, td {
-                padding: 8px;
-                font-size: 12px;
+                padding: 12px;
+                font-size: 14px;
             }
             
             .service-name {
-                width: 30%;
+                width: 40%;
             }
 
-             .modal-content {
-                 margin: 20% auto;
-                 width: 95%;
-             }
+            .modal-content {
+                max-width: 600px; /* Maior em desktop */
+                margin: 5% auto;
+            }
         }
     </style>
 </head>
-<body>
-    <div class="container">
+<body class="dark-mode"> <div class="container">
         <div class="header">
+            <div class="dark-mode-toggle-container">
+                <input type="checkbox" id="dark-mode-toggle" class="dark-mode-toggle">
+                <label for="dark-mode-toggle" class="toggle-label"></label>
+            </div>
             <h1>Sistema de Orçamentos PWA</h1>
             <p>Crie orçamentos personalizados e gerencie seus clientes</p>
         </div>
@@ -553,7 +734,71 @@
                                 <div class="custom-checkbox" data-service="intermediario" data-item="login-cadastro" data-min="400" data-max="1200"></div>
                             </td>
                         </tr>
-                        </tbody>
+                        <tr>
+                            <td class="service-name">Notificações básicas</td>
+                            <td class="price">R$ 150,00</td>
+                            <td class="price">R$ 400,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="intermediario" data-item="notificacoes-basicas" data-min="150" data-max="400"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Persistência simples (IndexedDB)</td>
+                            <td class="price">R$ 150,00</td>
+                            <td class="price">R$ 500,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="intermediario" data-item="indexeddb-simples" data-min="150" data-max="500"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Integração com Backend Básico</td>
+                            <td class="price">R$ 300,00</td>
+                            <td class="price">R$ 900,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="intermediario" data-item="backend-basico" data-min="300" data-max="900"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Listas e filtros avançados</td>
+                            <td class="price">R$ 200,00</td>
+                            <td class="price">R$ 600,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="intermediario" data-item="listas-filtros-avancados" data-min="200" data-max="600"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Sistema de avaliações/reviews</td>
+                            <td class="price">R$ 400,00</td>
+                            <td class="price">R$ 1.100,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="intermediario" data-item="avaliacoes-reviews" data-min="400" data-max="1100"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Google Maps / Geolocalização</td>
+                            <td class="price">R$ 250,00</td>
+                            <td class="price">R$ 700,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="intermediario" data-item="geolocalizacao" data-min="250" data-max="700"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">Progress Bar / Sistema de Conclusão</td>
+                            <td class="price">R$ 100,00</td>
+                            <td class="price">R$ 350,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="intermediario" data-item="progress-bar" data-min="100" data-max="350"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="service-name">SEO completo + Google Analytics</td>
+                            <td class="price">R$ 150,00</td>
+                            <td class="price">R$ 450,00</td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="intermediario" data-item="seo-completo" data-min="150" data-max="450"></div>
+                            </td>
+                        </tr>
+                    </tbody>
                 </table>
                 
                 <table id="avancado-table" style="display: none;">
@@ -794,141 +1039,84 @@
             const salvarClienteBtn = document.getElementById('salvar-cliente');
             const clientesLista = document.getElementById('clientes-lista');
 
-            // Novos elementos do Modal
+            // Elementos do Modal
             const explanationModal = document.getElementById('explanation-modal');
             const modalTitle = document.getElementById('modal-title');
             const modalText = document.getElementById('modal-text');
             const closeBtn = document.querySelector('.close-btn');
+            
+            // Elementos Dark Mode
+            const darkModeToggle = document.getElementById('dark-mode-toggle');
+            const body = document.body;
 
-            // Definições das explicações dos serviços (ATUALIZADO PARA O NOVO FORMATO)
+            // --- Lógica Dark Mode ---
+            // 1. Carregar Preferência
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark' || !savedTheme) {
+                body.classList.add('dark-mode');
+                darkModeToggle.checked = true;
+            } else {
+                body.classList.remove('dark-mode');
+                darkModeToggle.checked = false;
+            }
+            
+            // 2. Alternar Tema
+            darkModeToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    body.classList.add('dark-mode');
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    body.classList.remove('dark-mode');
+                    localStorage.setItem('theme', 'light');
+                }
+            });
+
+            // Definições das explicações dos serviços (COMPLETAS)
             const SERVICE_EXPLANATIONS = {
                 // PWA Básico
-                'paginas-simples': {
-                    name: 'Páginas simples (cada)',
-                    explanation: 'Descrição: Páginas estáticas com texto e imagens para apresentar informações básicas.\nFinalidade: Exibir conteúdo institucional ou informativo.\nImpacto: Melhora a organização e dá sensação de app completo.\nManutenção: Baixa — só quando o cliente altera o conteúdo.\nComplexidade: Baixa.'
-                },
-                'design-basico': {
-                    name: 'Design responsivo básico',
-                    explanation: 'Descrição: Adaptação visual da interface para funcionar em qualquer tela (desktop, tablet, celular) utilizando layouts padrão.\nFinalidade: Garantir usabilidade em todos os dispositivos.\nImpacto: Aumenta o alcance e a satisfação do usuário mobile.\nManutenção: Média — ocasionalmente exige ajustes finos.\nComplexidade: Baixa a Média.'
-                },
-                'config-pwa': {
-                    name: 'Configuração PWA',
-                    explanation: 'Descrição: Configuração do Service Worker e Manifest para permitir a instalação na tela inicial e funcionalidades offline básicas.\nFinalidade: Transformar o site em um aplicativo instalável.\nImpacto: Retenção de usuários (ícone na tela inicial) e acesso rápido.\nManutenção: Baixa — ajustes no início do projeto.\nComplexidade: Baixa.'
-                },
-                'cache-basico': {
-                    name: 'Cache básico',
-                    explanation: 'Descrição: Armazenamento de arquivos estáticos (CSS, JS, imagens) no dispositivo do usuário.\nFinalidade: Permitir o carregamento instantâneo de telas já visitadas e acesso offline básico.\nImpacto: Acelera o tempo de carregamento e melhora a experiência offline.\nManutenção: Baixa.\nComplexidade: Baixa.'
-                },
-                'formulario-contato': {
-                    name: 'Formulário de contato',
-                    explanation: 'Descrição: Implementação de um formulário simples para coleta de dados ou mensagens (integração via e-mail ou backend simples).\nFinalidade: Captura de leads e comunicação direta.\nImpacto: Gera oportunidades de negócio para o cliente.\nManutenção: Média — monitoramento de falhas de envio.\nComplexidade: Baixa.'
-                },
-                'whatsapp': {
-                    name: 'Integração com WhatsApp',
-                    explanation: 'Descrição: Adição de um botão flutuante para contato direto via WhatsApp.\nFinalidade: Oferecer um canal de comunicação imediato e familiar.\nImpacto: Agiliza o atendimento ao cliente.\nManutenção: Baixa.\nComplexidade: Baixa.'
-                },
-                'player-video': {
-                    name: 'Player de vídeo YouTube',
-                    explanation: 'Descrição: Incorporação de vídeos do YouTube em páginas específicas.\nFinalidade: Apresentação de conteúdo audiovisual de forma simples.\nImpacto: Enriquecimento do conteúdo sem sobrecarregar a hospedagem.\nManutenção: Baixa.\nComplexidade: Baixa.'
-                },
-                'modulos-youtube': {
-                    name: 'Lista de módulos do YouTube',
-                    explanation: 'Descrição: Integração com a API do YouTube para exibir uma galeria dinâmica de vídeos de um canal ou playlist.\nFinalidade: Manter o conteúdo audiovisual atualizado automaticamente.\nImpacto: Mais dinamismo e redução de trabalho manual.\nManutenção: Média — depende da estabilidade da API do YouTube.\nComplexidade: Média.'
-                },
-                'seo-inicial': {
-                    name: 'SEO inicial',
-                    explanation: 'Descrição: Configuração de metatags essenciais (título, descrição, Open Graph) e URLs amigáveis.\nFinalidade: Preparar o PWA para ser indexado e ranquear no Google.\nImpacto: Melhora a visibilidade inicial nos motores de busca.\nManutenção: Baixa — ajustes feitos uma única vez.\nComplexidade: Baixa.'
-                },
-                'deploy-hospedagem': {
-                    name: 'Deploy + hospedagem',
-                    explanation: 'Descrição: Processo de colocar o código no servidor e configurar o ambiente (domínio, SSL, CDN).\nFinalidade: Tornar o PWA acessível ao público na internet.\nImpacto: Disponibilidade e segurança do aplicativo.\nManutenção: Média — monitoramento do servidor.\nComplexidade: Baixa a Média (depende da infraestrutura).'
-                },
-                'ajustes-suporte': {
-                    name: 'Ajustes + suporte inicial',
-                    explanation: 'Descrição: Período de tempo para pequenos ajustes e correção de bugs após a entrega inicial.\nFinalidade: Garantir a estabilidade e a satisfação nos primeiros dias de uso.\nImpacto: Minimiza problemas pós-lançamento.\nManutenção: N/A (serviço inicial).\nComplexidade: N/A (pacote de horas).'
-                },
+                'paginas-simples': { name: 'Páginas simples (cada)', explanation: 'Descrição: Páginas estáticas com texto e imagens para apresentar informações básicas.\nFinalidade: Exibir conteúdo institucional ou informativo.\nImpacto: Melhora a organização e dá sensação de app completo.\nManutenção: Baixa — só quando o cliente altera o conteúdo.\nComplexidade: Baixa.' },
+                'design-basico': { name: 'Design responsivo básico', explanation: 'Descrição: Adaptação visual da interface para funcionar em qualquer tela (desktop, tablet, celular) utilizando layouts padrão.\nFinalidade: Garantir usabilidade em todos os dispositivos.\nImpacto: Aumenta o alcance e a satisfação do usuário mobile.\nManutenção: Média — ocasionalmente exige ajustes finos.\nComplexidade: Baixa a Média.' },
+                'config-pwa': { name: 'Configuração PWA', explanation: 'Descrição: Configuração do Service Worker e Manifest para permitir a instalação na tela inicial e funcionalidades offline básicas.\nFinalidade: Transformar o site em um aplicativo instalável.\nImpacto: Retenção de usuários (ícone na tela inicial) e acesso rápido.\nManutenção: Baixa — ajustes no início do projeto.\nComplexidade: Baixa.' },
+                'cache-basico': { name: 'Cache básico', explanation: 'Descrição: Armazenamento de arquivos estáticos (CSS, JS, imagens) no dispositivo do usuário.\nFinalidade: Permitir o carregamento instantâneo de telas já visitadas e acesso offline básico.\nImpacto: Acelera o tempo de carregamento e melhora a experiência offline.\nManutenção: Baixa.\nComplexidade: Baixa.' },
+                'formulario-contato': { name: 'Formulário de contato', explanation: 'Descrição: Implementação de um formulário simples para coleta de dados ou mensagens (integração via e-mail ou backend simples).\nFinalidade: Captura de leads e comunicação direta.\nImpacto: Gera oportunidades de negócio para o cliente.\nManutenção: Média — monitoramento de falhas de envio.\nComplexidade: Baixa.' },
+                'whatsapp': { name: 'Integração com WhatsApp', explanation: 'Descrição: Adição de um botão flutuante para contato direto via WhatsApp.\nFinalidade: Oferecer um canal de comunicação imediato e familiar.\nImpacto: Agiliza o atendimento ao cliente.\nManutenção: Baixa.\nComplexidade: Baixa.' },
+                'player-video': { name: 'Player de vídeo YouTube', explanation: 'Descrição: Incorporação de vídeos do YouTube em páginas específicas.\nFinalidade: Apresentação de conteúdo audiovisual de forma simples.\nImpacto: Enriquecimento do conteúdo sem sobrecarregar a hospedagem.\nManutenção: Baixa.\nComplexidade: Baixa.' },
+                'modulos-youtube': { name: 'Lista de módulos do YouTube', explanation: 'Descrição: Integração com a API do YouTube para exibir uma galeria dinâmica de vídeos de um canal ou playlist.\nFinalidade: Manter o conteúdo audiovisual atualizado automaticamente.\nImpacto: Mais dinamismo e redução de trabalho manual.\nManutenção: Média — depende da estabilidade da API do YouTube.\nComplexidade: Média.' },
+                'seo-inicial': { name: 'SEO inicial', explanation: 'Descrição: Configuração de metatags essenciais (título, descrição, Open Graph) e URLs amigáveis.\nFinalidade: Preparar o PWA para ser indexado e ranquear no Google.\nImpacto: Melhora a visibilidade inicial nos motores de busca.\nManutenção: Baixa — ajustes feitos uma única vez.\nComplexidade: Baixa.' },
+                'deploy-hospedagem': { name: 'Deploy + hospedagem', explanation: 'Descrição: Processo de colocar o código no servidor e configurar o ambiente (domínio, SSL, CDN).\nFinalidade: Tornar o PWA acessível ao público na internet.\nImpacto: Disponibilidade e segurança do aplicativo.\nManutenção: Média — monitoramento do servidor.\nComplexidade: Baixa a Média (depende da infraestrutura).' },
+                'ajustes-suporte': { name: 'Ajustes + suporte inicial', explanation: 'Descrição: Período de tempo para pequenos ajustes e correção de bugs após a entrega inicial.\nFinalidade: Garantir a estabilidade e a satisfação nos primeiros dias de uso.\nImpacto: Minimiza problemas pós-lançamento.\nManutenção: N/A (serviço inicial).\nComplexidade: N/A (pacote de horas).' },
+                
                 // PWA Intermediário
-                'paginas-intermediarias': {
-                    name: 'Páginas intermediárias (cada)',
-                    explanation: 'Descrição: Páginas com elementos dinâmicos, interações ou lógica de apresentação de dados (ex: filtros simples, listas dinâmicas).\nFinalidade: Oferecer mais interatividade ao usuário.\nImpacto: Melhora a experiência de navegação e busca por conteúdo.\nManutenção: Média.\nComplexidade: Média.'
-                },
-                'design-custom': {
-                    name: 'Design custom',
-                    explanation: 'Descrição: Criação de um layout visual único e personalizado, baseado no branding e briefing do cliente, fugindo dos templates padrões.\nFinalidade: Estabelecer uma identidade visual forte e profissional.\nImpacto: Diferenciação no mercado e maior credibilidade.\nManutenção: Média.\nComplexidade: Média.'
-                },
-                'login-cadastro': {
-                    name: 'Login + cadastro',
-                    explanation: 'Descrição: Implementação de sistema de autenticação de usuários (login/logout) e criação de novas contas, com armazenamento em banco de dados.\nFinalidade: Restringir acesso a áreas privadas e personalizar a experiência.\nImpacto: Permite a construção de comunidades e serviços exclusivos.\nManutenção: Alta — gestão de senhas e segurança.\nComplexidade: Média a Alta.'
-                },
+                'paginas-intermediarias': { name: 'Páginas intermediárias (cada)', explanation: 'Descrição: Páginas com elementos dinâmicos, interações ou lógica de apresentação de dados (ex: filtros simples, listas dinâmicas).\nFinalidade: Oferecer mais interatividade ao usuário.\nImpacto: Melhora a experiência de navegação e busca por conteúdo.\nManutenção: Média.\nComplexidade: Média.' },
+                'design-custom': { name: 'Design custom', explanation: 'Descrição: Criação de um layout visual único e personalizado, baseado no branding e briefing do cliente, fugindo dos templates padrões.\nFinalidade: Estabelecer uma identidade visual forte e profissional.\nImpacto: Diferenciação no mercado e maior credibilidade.\nManutenção: Média.\nComplexidade: Média.' },
+                'login-cadastro': { name: 'Login + cadastro', explanation: 'Descrição: Implementação de sistema de autenticação de usuários (login/logout) e criação de novas contas, com armazenamento em banco de dados.\nFinalidade: Restringir acesso a áreas privadas e personalizar a experiência.\nImpacto: Permite a construção de comunidades e serviços exclusivos.\nManutenção: Alta — gestão de senhas e segurança.\nComplexidade: Média a Alta.' },
+                'notificacoes-basicas': { name: 'Notificações básicas', explanation: 'Descrição: Implementação de notificações de push simples (para todos os usuários) ou alertas internos básicos.\nFinalidade: Comunicar novidades e avisos urgentes.\nImpacto: Aumenta o retorno de usuários.\nManutenção: Média.\nComplexidade: Média.' },
+                'indexeddb-simples': { name: 'Persistência simples (IndexedDB)', explanation: 'Descrição: Uso básico do IndexedDB para armazenar dados simples (como preferências de usuário ou um pequeno cache de produtos) localmente.\nFinalidade: Melhorar a performance e permitir uso offline básico de algumas telas.\nImpacto: Carregamento mais rápido de conteúdo.\nManutenção: Média.\nComplexidade: Média.' },
+                'backend-basico': { name: 'Integração com Backend Básico', explanation: 'Descrição: Conexão com um serviço de backend (API) simples para criar, ler, atualizar e deletar dados (CRUD básico).\nFinalidade: Armazenamento e gerenciamento de dados do sistema.\nImpacto: Transforma o app em uma ferramenta de gestão de dados.\nManutenção: Média.\nComplexidade: Média.' },
+                'listas-filtros-avancados': { name: 'Listas e filtros avançados', explanation: 'Descrição: Implementação de listagens dinâmicas com múltiplos filtros (por data, status, categoria) e paginação.\nFinalidade: Facilitar a busca e gestão de grandes volumes de dados.\nImpacto: Melhora a produtividade do usuário.\nManutenção: Média.\nComplexidade: Média.' },
+                'avaliacoes-reviews': { name: 'Sistema de avaliações/reviews', explanation: 'Descrição: Permite que usuários avaliem produtos ou serviços com estrelas e comentários, exibindo a média.\nFinalidade: Construir prova social e credibilidade.\nImpacto: Aumenta a confiança e conversão.\nManutenção: Média (moderação de conteúdo).\nComplexidade: Média.' },
+                'geolocalizacao': { name: 'Google Maps / Geolocalização', explanation: 'Descrição: Integração com o Google Maps para exibir localização ou rastrear a posição do usuário.\nFinalidade: Oferecer serviços baseados em localização (ex: encontrar lojas próximas).\nImpacto: Adiciona valor prático e contextual ao app.\nManutenção: Média (dependência da API do Google).\nComplexidade: Média.' },
+                'progress-bar': { name: 'Progress Bar / Sistema de Conclusão', explanation: 'Descrição: Barras de progresso visuais para mostrar o status de conclusão de tarefas ou perfis.\nFinalidade: Motivar o usuário a completar tarefas.\nImpacto: Melhora a retenção e o engajamento.\nManutenção: Baixa.\nComplexidade: Baixa a Média.' },
+                'seo-completo': { name: 'SEO completo + Google Analytics', explanation: 'Descrição: Otimização de performance, estrutura de dados (Schema Markup), e integração total com o Google Analytics para monitoramento de tráfego.\nFinalidade: Maximizar o ranqueamento nos motores de busca e coletar dados de uso.\nImpacto: Aumenta o tráfego orgânico e fornece insights de negócio.\nManutenção: Média.\nComplexidade: Média.' },
+                
                 // PWA Avançado
-                'telas-avancadas': {
-                    name: 'Telas avançadas (cada)',
-                    explanation: 'Descrição: Telas com grande volume de dados, editores complexos, gráficos interativos ou mapas.\nFinalidade: Exibir e manipular informações complexas de forma eficiente.\nImpacto: Capacidade de gerenciar grandes fluxos de trabalho dentro do app.\nManutenção: Alta.\nComplexidade: Alta.'
-                },
-                'design-premium': {
-                    name: 'Design premium (UI/UX)',
-                    explanation: 'Descrição: Processo completo de User Experience (UX) e User Interface (UI) para a melhor usabilidade e estética.\nFinalidade: Garantir que o aplicativo seja intuitivo, eficiente e visualmente impecável.\nImpacto: Altíssima satisfação do usuário, maior taxa de conversão e menor suporte.\nManutenção: Baixa a Média.\nComplexidade: Alta.'
-                },
-                'areas-logadas-complexas': {
-                    name: 'Áreas logadas complexas',
-                    explanation: 'Descrição: Seções restritas com múltiplas funcionalidades, fluxo de trabalho e diferentes tipos de formulários/interações (ex: área de membros com sub-sistemas).\nFinalidade: Oferecer um portal de serviços ou gestão robusto para usuários logados.\nImpacto: Centralização de serviços e aumento da proposta de valor.\nManutenção: Alta.\nComplexidade: Alta.'
-                },
-                'perfis-roles-permissoes': {
-                    name: 'Perfis, roles, permissões',
-                    explanation: 'Descrição: Criação de diferentes níveis de usuário (ex: Admin, Gerente, Cliente) com acesso e permissões variadas (ACL).\nFinalidade: Controlar rigidamente o que cada usuário pode ver e fazer no sistema (segurança).\nImpacto: Conformidade, segurança e controle total sobre a gestão de dados.\nManutenção: Média.\nComplexidade: Alta.'
-                },
-                'progresso-avancado': {
-                    name: 'Progresso avançado',
-                    explanation: 'Descrição: Controle detalhado de progresso, com porcentagens, marcos concluídos, históricos e certificados (ideal para EAD ou projetos).\nFinalidade: Motivar e guiar o usuário em longos fluxos de trabalho ou aprendizado.\nImpacto: Melhora a retenção e a taxa de conclusão de tarefas.\nManutenção: Média.\nComplexidade: Média a Alta.'
-                },
-                'gamificacao-completa': {
-                    name: 'Gamificação completa',
-                    explanation: 'Descrição: Implementação de pontuações, medalhas, rankings e desafios para aumentar o engajamento do usuário.\nFinalidade: Tornar o uso do aplicativo divertido e viciante.\nImpacto: Altíssima retenção e fidelização de clientes.\nManutenção: Alta (monitoramento e criação de novos desafios).\nComplexidade: Alta.'
-                },
-                'ia-integrada': {
-                    name: 'IA integrada',
-                    explanation: 'Descrição: Conexão com serviços de Inteligência Artificial para gerar texto, oferecer recomendações ou criar um chatbot avançado.\nFinalidade: Automatizar tarefas e oferecer uma experiência personalizada e inteligente.\nImpacto: Redução de custos operacionais e inovações no serviço.\nManutenção: Alta (dependência de APIs externas).\nComplexidade: Altíssima.'
-                },
-                'dashboards-avancados': {
-                    name: 'Dashboards avançados',
-                    explanation: 'Descrição: Painéis de controle robustos com gráficos em tempo real, filtros complexos e relatórios para tomada de decisão.\nFinalidade: Fornecer visibilidade total sobre métricas e performance do negócio.\nImpacto: Permite decisões rápidas e baseadas em dados (Data-Driven).\nManutenção: Alta (integração e processamento de dados).\nComplexidade: Alta.'
-                },
-                'indexeddb-avancado': {
-                    name: 'IndexedDB avançado',
-                    explanation: 'Descrição: Uso intensivo do IndexedDB para armazenar grandes volumes de dados localmente (catálogo, histórico) para performance offline.\nFinalidade: Garantir velocidade de acesso e robustez do modo offline.\nImpacto: Carregamento instantâneo de dados mesmo sem rede.\nManutenção: Média (gestão de migração de schemas).\nComplexidade: Média a Alta.'
-                },
-                'offline-completo': {
-                    name: 'Offline completo (Full Offline)',
-                    explanation: 'Descrição: O app pode ser totalmente usado mesmo sem internet, acessando todas as telas e dados pré-sincronizados.\nFinalidade: Oferecer usabilidade em locais com conectividade ruim ou inexistente.\nImpacto: Aumenta a usabilidade e a satisfação do usuário em campo.\nManutenção: Alta (complexidade da estratégia de cache).\nComplexidade: Alta.'
-                },
-                'sincronizacao-online-offline': {
-                    name: 'Sincronização online/offline',
-                    explanation: 'Descrição: Sistema que gerencia e envia automaticamente as alterações feitas offline para o servidor quando a internet retorna, resolvendo conflitos.\nFinalidade: Garantir a integridade dos dados e evitar perdas de informação.\nImpacto: Permite que o trabalho continue ininterruptamente.\nManutenção: Altíssima (lógica de resolução de conflitos).\nComplexidade: Altíssima.'
-                },
-                'push-avancado': {
-                    name: 'Push avançado',
-                    explanation: 'Descrição: Notificações com segmentação, ações interativas e conteúdo altamente personalizado (ex: lembretes de compra, alertas de sistema).\nFinalidade: Reengajar usuários e enviar comunicações estratégicas.\nImpacto: Aumenta a retenção e o retorno ao aplicativo.\nManutenção: Média (configuração de gateways e segmentação).\nComplexidade: Média.'
-                },
-                'integracoes-pagamento': {
-                    name: 'Integrações de pagamento',
-                    explanation: 'Descrição: Conexão com plataformas como PagSeguro, Stripe ou Mercado Pago para processar transações financeiras.\nFinalidade: Habilitar vendas e cobranças dentro do PWA.\nImpacto: Permite monetização e e-commerce.\nManutenção: Alta (monitoramento de transações e segurança).\nComplexidade: Média a Alta.'
-                },
-                'integracoes-api-pesadas': {
-                    name: 'Integrações pesadas de API',
-                    explanation: 'Descrição: Conexão complexa com sistemas legados (ERP, CRM) ou APIs com alta exigência de segurança, volume e performance.\nFinalidade: Conectar o PWA a sistemas de gestão internos críticos do cliente.\nImpacto: Sincronização de dados em tempo real e automação de processos.\nManutenção: Altíssima.\nComplexidade: Altíssima.'
-                },
-                'sistema-multiusuario': {
-                    name: 'Sistema multiusuário',
-                    explanation: 'Descrição: Estrutura para que vários usuários de diferentes empresas/grupos usem a mesma plataforma de forma isolada (Multi-tenancy).\nFinalidade: Criar um SaaS (Software as a Service) ou um portal para parceiros.\nImpacto: Permite escalar o negócio do cliente para múltiplos clientes.\nManutenção: Altíssima (separação e segurança de dados).\nComplexidade: Altíssima.'
-                },
-                'chats-comunidade': {
-                    name: 'Chats, fóruns, comunidade',
-                    explanation: 'Descrição: Implementação de sistemas de comunicação em tempo real (chat) ou assíncronos (fóruns/comunidade) dentro do PWA.\nFinalidade: Fomentar a interação social e o suporte entre usuários.\nImpacto: Cria um ecossistema próprio e aumenta o tempo de permanência.\nManutenção: Altíssima (servidores de WebSockets e moderação).\nComplexidade: Altíssima.'
-                },
-                'admin-completo': {
-                    name: 'Admin completo',
-                    explanation: 'Descrição: Painel robusto para gerenciar todos os dados, usuários, configurações e conteúdo (CMS) do PWA, com auditoria e relatórios.\nFinalidade: Dar controle total da plataforma para a equipe administrativa do cliente.\nImpacto: Gestão eficiente do conteúdo e do negócio.\nManutenção: Média a Alta.\nComplexidade: Alta.'
-                },
+                'telas-avancadas': { name: 'Telas avançadas (cada)', explanation: 'Descrição: Telas com grande volume de dados, editores complexos, gráficos interativos ou mapas.\nFinalidade: Exibir e manipular informações complexas de forma eficiente.\nImpacto: Capacidade de gerenciar grandes fluxos de trabalho dentro do app.\nManutenção: Alta.\nComplexidade: Alta.' },
+                'design-premium': { name: 'Design premium (UI/UX)', explanation: 'Descrição: Processo completo de User Experience (UX) e User Interface (UI) para a melhor usabilidade e estética.\nFinalidade: Garantir que o aplicativo seja intuitivo, eficiente e visualmente impecável.\nImpacto: Altíssima satisfação do usuário, maior taxa de conversão e menor suporte.\nManutenção: Baixa a Média.\nComplexidade: Alta.' },
+                'areas-logadas-complexas': { name: 'Áreas logadas complexas', explanation: 'Descrição: Seções restritas com múltiplas funcionalidades, fluxo de trabalho e diferentes tipos de formulários/interações (ex: área de membros com sub-sistemas).\nFinalidade: Oferecer um portal de serviços ou gestão robusto para usuários logados.\nImpacto: Centralização de serviços e aumento da proposta de valor.\nManutenção: Alta.\nComplexidade: Alta.' },
+                'perfis-roles-permissoes': { name: 'Perfis, roles, permissões', explanation: 'Descrição: Criação de diferentes níveis de usuário (ex: Admin, Gerente, Cliente) com acesso e permissões variadas (ACL).\nFinalidade: Controlar rigidamente o que cada usuário pode ver e fazer no sistema (segurança).\nImpacto: Conformidade, segurança e controle total sobre a gestão de dados.\nManutenção: Média.\nComplexidade: Alta.' },
+                'progresso-avancado': { name: 'Progresso avançado', explanation: 'Descrição: Controle detalhado de progresso, com porcentagens, marcos concluídos, históricos e certificados (ideal para EAD ou projetos).\nFinalidade: Motivar e guiar o usuário em longos fluxos de trabalho ou aprendizado.\nImpacto: Melhora a retenção e a taxa de conclusão de tarefas.\nManutenção: Média.\nComplexidade: Média a Alta.' },
+                'gamificacao-completa': { name: 'Gamificação completa', explanation: 'Descrição: Implementação de pontuações, medalhas, rankings e desafios para aumentar o engajamento do usuário.\nFinalidade: Tornar o uso do aplicativo divertido e viciante.\nImpacto: Altíssima retenção e fidelização de clientes.\nManutenção: Alta (monitoramento e criação de novos desafios).\nComplexidade: Alta.' },
+                'ia-integrada': { name: 'IA integrada', explanation: 'Descrição: Conexão com serviços de Inteligência Artificial para gerar texto, oferecer recomendações ou criar um chatbot avançado.\nFinalidade: Automatizar tarefas e oferecer uma experiência personalizada e inteligente.\nImpacto: Redução de custos operacionais e inovações no serviço.\nManutenção: Alta (dependência de APIs externas).\nComplexidade: Altíssima.' },
+                'dashboards-avancados': { name: 'Dashboards avançados', explanation: 'Descrição: Painéis de controle robustos com gráficos em tempo real, filtros complexos e relatórios para tomada de decisão.\nFinalidade: Fornecer visibilidade total sobre métricas e performance do negócio.\nImpacto: Permite decisões rápidas e baseadas em dados (Data-Driven).\nManutenção: Alta (integração e processamento de dados).\nComplexidade: Alta.' },
+                'indexeddb-avancado': { name: 'IndexedDB avançado', explanation: 'Descrição: Uso intensivo do IndexedDB para armazenar grandes volumes de dados localmente (catálogo, histórico) para performance offline.\nFinalidade: Garantir velocidade de acesso e robustez do modo offline.\nImpacto: Carregamento instantâneo de dados mesmo sem rede.\nManutenção: Média (gestão de migração de schemas).\nComplexidade: Média a Alta.' },
+                'offline-completo': { name: 'Offline completo (Full Offline)', explanation: 'Descrição: O app pode ser totalmente usado mesmo sem internet, acessando todas as telas e dados pré-sincronizados.\nFinalidade: Oferecer usabilidade em locais com conectividade ruim ou inexistente.\nImpacto: Aumenta a usabilidade e a satisfação do usuário em campo.\nManutenção: Alta (complexidade da estratégia de cache).\nComplexidade: Alta.' },
+                'sincronizacao-online-offline': { name: 'Sincronização online/offline', explanation: 'Descrição: Sistema que gerencia e envia automaticamente as alterações feitas offline para o servidor quando a internet retorna, resolvendo conflitos.\nFinalidade: Garantir a integridade dos dados e evitar perdas de informação.\nImpacto: Permite que o trabalho continue ininterruptamente.\nManutenção: Altíssima (lógica de resolução de conflitos).\nComplexidade: Altíssima.' },
+                'push-avancado': { name: 'Push avançado', explanation: 'Descrição: Notificações com segmentação, ações interativas e conteúdo altamente personalizado (ex: lembretes de compra, alertas de sistema).\nFinalidade: Reengajar usuários e enviar comunicações estratégicas.\nImpacto: Aumenta a retenção e o retorno ao aplicativo.\nManutenção: Média (configuração de gateways e segmentação).\nComplexidade: Média.' },
+                'integracoes-pagamento': { name: 'Integrações de pagamento', explanation: 'Descrição: Conexão com plataformas como PagSeguro, Stripe ou Mercado Pago para processar transações financeiras.\nFinalidade: Habilitar vendas e cobranças dentro do PWA.\nImpacto: Permite monetização e e-commerce.\nManutenção: Alta (monitoramento de transações e segurança).\nComplexidade: Média a Alta.' },
+                'integracoes-api-pesadas': { name: 'Integrações pesadas de API', explanation: 'Descrição: Conexão complexa com sistemas legados (ERP, CRM) ou APIs com alta exigência de segurança, volume e performance.\nFinalidade: Conectar o PWA a sistemas de gestão internos críticos do cliente.\nImpacto: Sincronização de dados em tempo real e automação de processos.\nManutenção: Altíssima.\nComplexidade: Altíssima.' },
+                'sistema-multiusuario': { name: 'Sistema multiusuário', explanation: 'Descrição: Estrutura para que vários usuários de diferentes empresas/grupos usem a mesma plataforma de forma isolada (Multi-tenancy).\nFinalidade: Criar um SaaS (Software as a Service) ou um portal para parceiros.\nImpacto: Permite escalar o negócio do cliente para múltiplos clientes.\nManutenção: Altíssima (separação e segurança de dados).\nComplexidade: Altíssima.' },
+                'chats-comunidade': { name: 'Chats, fóruns, comunidade', explanation: 'Descrição: Implementação de sistemas de comunicação em tempo real (chat) ou assíncronos (fóruns/comunidade) dentro do PWA.\nFinalidade: Fomentar a interação social e o suporte entre usuários.\nImpacto: Cria um ecossistema próprio e aumenta o tempo de permanência.\nManutenção: Altíssima (servidores de WebSockets e moderação).\nComplexidade: Altíssima.' },
+                'admin-completo': { name: 'Admin completo', explanation: 'Descrição: Painel robusto para gerenciar todos os dados, usuários, configurações e conteúdo (CMS) do PWA, com auditoria e relatórios.\nFinalidade: Dar controle total da plataforma para a equipe administrativa do cliente.\nImpacto: Gestão eficiente do conteúdo e do negócio.\nManutenção: Média a Alta.\nComplexidade: Alta.' }
             };
             
             // Estado das seleções
@@ -1034,10 +1222,9 @@
                 });
             });
 
-            // Adicionar evento de clique aos nomes dos serviços (class service-name)
+            // Adicionar evento de clique aos nomes dos serviços (class service-name) - Lógica do Modal
             document.querySelectorAll('.service-name').forEach(serviceNameCell => {
                 serviceNameCell.addEventListener('click', function() {
-                    // Encontra o checkbox customizado na mesma linha para pegar o data-item
                     const checkbox = this.closest('tr').querySelector('.custom-checkbox');
                     
                     if (checkbox) {
@@ -1045,16 +1232,14 @@
                         const explanation = SERVICE_EXPLANATIONS[dataItem];
                         
                         if (explanation) {
-                            // Quebrar a string de explicação por quebras de linha para formatar o modal
                             const formattedExplanation = explanation.explanation.split('\n').join('<br>');
                             
                             modalTitle.textContent = explanation.name;
-                            modalText.innerHTML = formattedExplanation; // Usar innerHTML para interpretar <br>
+                            modalText.innerHTML = formattedExplanation; 
                             explanationModal.style.display = 'block';
                         } else {
-                            // Caso não tenha explicação cadastrada
                             modalTitle.textContent = this.textContent;
-                            modalText.innerHTML = 'Explicação detalhada não cadastrada para este item. Por favor, entre em contato para mais informações.';
+                            modalText.innerHTML = 'Explicação detalhada não cadastrada para este item.';
                             explanationModal.style.display = 'block';
                         }
                     }
@@ -1182,7 +1367,7 @@
                         dataCadastro: new Date()
                     });
                     
-                    alert('Cliente cadastrado com sucesso!');
+                    alert('Cliente cadastrado com sucesso! 🎉');
                     
                     // Limpar formulário
                     document.getElementById('nome-cliente').value = '';
@@ -1251,7 +1436,7 @@
                         dataCriacao: new Date()
                     });
                     
-                    alert('Orçamento salvo com sucesso!');
+                    alert('Orçamento salvo com sucesso! 💰');
                     
                     // Limpar seleção
                     limparSelecao();
