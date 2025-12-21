@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Orçamentos PWA</title>
+    <title>Sistema de Orçamentos PWA Inteligente</title>
     <script src="https://unpkg.com/dexie@3.2.1/dist/dexie.js"></script>
     <style>
         /*
@@ -35,13 +35,16 @@
             /* Cores de Destaque */
             --primary-color: #2575fc; /* Azul */
             --primary-gradient-start: #6a11cb; /* Roxo */
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
         }
 
         /* Cores Atuais (Modo Claro Padrão) */
         body {
             background-color: var(--light-bg);
             color: var(--light-text);
-            /* Transição para suavizar a mudança de tema */
             transition: all 0.5s ease;
         }
 
@@ -142,6 +145,10 @@
             border: 1px solid var(--dark-border);
         }
 
+        body.dark-mode .intelligence-panel {
+            background: linear-gradient(135deg, rgba(37, 117, 252, 0.1), rgba(106, 17, 203, 0.1));
+            border: 1px solid var(--dark-border);
+        }
 
         /*
         |--------------------------------------------------------------------------
@@ -156,7 +163,7 @@
         }
         
         body {
-            padding: 10px; /* Menor padding para mobile */
+            padding: 10px;
             min-height: 100vh;
         }
         
@@ -165,11 +172,11 @@
             margin: 0 auto;
             background-color: var(--light-container-bg);
             border-radius: 10px;
-            box-shadow: 0 3px 10px var(--light-shadow); /* Sombra mais leve */
+            box-shadow: 0 3px 10px var(--light-shadow);
             overflow: hidden;
         }
         
-        /* Gradiente animado mantido */
+        /* Gradiente animado */
         .header {
             background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-color) 25%, #00c6ff 50%, #9900ff 75%, var(--primary-gradient-start) 100%);
             background-size: 400% 400%;
@@ -177,7 +184,7 @@
             padding: 20px;
             text-align: center;
             animation: gradient-shift 15s ease infinite; 
-            position: relative; /* Para o toggle */
+            position: relative;
         }
         
         @keyframes gradient-shift {
@@ -187,7 +194,7 @@
         }
         
         .header h1 {
-            font-size: 22px; /* Menor em mobile */
+            font-size: 22px;
             margin-bottom: 5px;
         }
         
@@ -198,7 +205,7 @@
         
         .tabs {
             display: flex;
-            flex-direction: column; /* Padrão mobile: vertical */
+            flex-direction: column;
             border-bottom: 1px solid var(--light-border);
             background-color: var(--light-table-header-bg);
         }
@@ -231,7 +238,7 @@
         
         .categories {
             display: flex;
-            flex-direction: column; /* Padrão mobile: vertical */
+            flex-direction: column;
             margin-bottom: 15px;
             border-bottom: 1px solid var(--light-border);
         }
@@ -261,11 +268,11 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 500px; /* Garante que a tabela não fique esmagada e ative o scroll */
+            min-width: 500px;
         }
         
         th, td {
-            padding: 8px 5px; /* Padding mais compacto */
+            padding: 8px 5px;
             text-align: center;
             border-bottom: 1px solid var(--light-border);
             font-size: 12px;
@@ -281,7 +288,7 @@
             text-align: left;
             font-weight: 600;
             color: var(--light-text);
-            width: 50%; /* Prioriza o nome do serviço no espaço */
+            width: 50%;
             cursor: pointer; 
             text-decoration: underline;
             text-decoration-color: var(--primary-color);
@@ -296,8 +303,19 @@
 
         .price {
             font-weight: 700;
-            color: var(--primary-color);
             font-size: 13px;
+        }
+        
+        .price-min {
+            color: var(--success-color);
+        }
+        
+        .price-max {
+            color: var(--warning-color);
+        }
+        
+        .price-total {
+            color: var(--danger-color);
         }
         
         .checkbox-container {
@@ -307,7 +325,7 @@
         }
         
         .custom-checkbox {
-            width: 18px; /* Menor em mobile */
+            width: 18px;
             height: 18px;
             border: 2px solid #ddd;
             border-radius: 4px;
@@ -389,6 +407,78 @@
             border-top: 2px solid var(--primary-color);
         }
         
+        .summary-recommendation {
+            margin-top: 15px;
+            padding: 10px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(59, 130, 246, 0.1));
+            border-radius: 5px;
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .summary-recommendation h4 {
+            color: var(--success-color);
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        .summary-recommendation p {
+            font-size: 12px;
+            color: var(--light-text-secondary);
+        }
+        
+        .intelligence-panel {
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(37, 117, 252, 0.05), rgba(106, 17, 203, 0.05));
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid var(--light-border);
+        }
+        
+        .intelligence-panel h4 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .intelligence-panel h4 i {
+            font-size: 16px;
+        }
+        
+        .intelligence-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .intelligence-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .intelligence-item:hover {
+            background: rgba(37, 117, 252, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .intelligence-item i {
+            color: var(--primary-color);
+            font-size: 12px;
+        }
+        
+        .intelligence-item span {
+            font-size: 12px;
+            color: var(--light-text);
+        }
+        
         .btn {
             background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-color) 100%);
             color: white;
@@ -413,7 +503,25 @@
         }
         
         .btn-success {
-            background: #28a745;
+            background: var(--success-color);
+        }
+        
+        .btn-warning {
+            background: var(--warning-color);
+        }
+        
+        .btn-danger {
+            background: var(--danger-color);
+        }
+        
+        .btn-info {
+            background: var(--info-color);
+        }
+        
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 11px;
+            border-radius: 15px;
         }
 
         /* Toggle Dark Mode CSS */
@@ -457,12 +565,12 @@
         }
 
         .dark-mode-toggle:checked + .toggle-label {
-            background-color: #5b5b5b; /* Cor quando Dark Mode está ativo */
+            background-color: #5b5b5b;
         }
 
         .dark-mode-toggle:checked + .toggle-label:before {
             transform: translateX(24px);
-            background-color: #fdd835; /* Cor do "Sol" no Dark Mode */
+            background-color: #fdd835;
         }
         
         /* Modal CSS */
@@ -486,7 +594,7 @@
             padding: 20px;
             border: 1px solid #888;
             width: 95%; 
-            max-width: 450px; /* Mais compacto para mobile */
+            max-width: 450px;
             border-radius: 10px;
             box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
             position: relative;
@@ -520,6 +628,106 @@
             color: var(--dark-text);
         }
 
+        /* Clientes List */
+        .client-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .client-card {
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .client-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .client-name {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+        
+        .client-date {
+            font-size: 12px;
+            color: var(--light-text-secondary);
+        }
+        
+        .client-info {
+            margin-bottom: 10px;
+        }
+        
+        .client-info div {
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        .client-info strong {
+            color: var(--light-text);
+        }
+        
+        .client-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* Tags de serviço */
+        .service-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: var(--info-color);
+            color: white;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .service-tag.basico {
+            background: var(--success-color);
+        }
+        
+        .service-tag.intermediario {
+            background: var(--warning-color);
+        }
+        
+        .service-tag.avancado {
+            background: var(--danger-color);
+        }
+
+        /* Filtros */
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 6px 12px;
+            background: var(--light-input-bg);
+            border: 1px solid var(--light-border);
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
         /*
         |--------------------------------------------------------------------------
         | 4. Desktop Overrides (Media Query Min-width)
@@ -535,7 +743,6 @@
                 box-shadow: 0 5px 15px var(--light-shadow);
             }
 
-            /* Reseta para layout horizontal em desktop */
             .tabs, .categories {
                 flex-direction: row;
             }
@@ -545,7 +752,7 @@
             }
             
             .table-container {
-                overflow-x: hidden; /* Não precisa mais de scroll horizontal */
+                overflow-x: hidden;
             }
             
             table {
@@ -562,11 +769,26 @@
             }
 
             .modal-content {
-                max-width: 600px; /* Maior em desktop */
+                max-width: 600px;
                 margin: 5% auto;
+            }
+            
+            .intelligence-items {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            
+            .intelligence-item {
+                flex: 1;
+                min-width: calc(33.333% - 10px);
+            }
+            
+            .filters {
+                flex-wrap: nowrap;
             }
         }
     </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="dark-mode"> <div class="container">
         <div class="header">
@@ -574,377 +796,470 @@
                 <input type="checkbox" id="dark-mode-toggle" class="dark-mode-toggle">
                 <label for="dark-mode-toggle" class="toggle-label"></label>
             </div>
-            <h1>Sistema de Orçamentos PWA</h1>
-            <p>Crie orçamentos personalizados e gerencie seus clientes</p>
+            <h1>🧠 Sistema de Orçamentos PWA Inteligente</h1>
+            <p>Crie orçamentos personalizados com recomendações inteligentes</p>
         </div>
         
         <div class="tabs">
-            <button class="tab-btn active" data-tab="orcamento">Novo Orçamento</button>
-            <button class="tab-btn" data-tab="clientes">Clientes Cadastrados</button>
-            <button class="tab-btn" data-tab="cadastro">Cadastrar Cliente</button>
+            <button class="tab-btn active" data-tab="orcamento">📋 Novo Orçamento</button>
+            <button class="tab-btn" data-tab="clientes">👥 Clientes</button>
+            <button class="tab-btn" data-tab="cadastro">➕ Cadastrar Cliente</button>
+            <button class="tab-btn" data-tab="orcamentos">💰 Orçamentos Salvos</button>
         </div>
         
         <div class="tab-content active" id="orcamento-tab">
             <div class="form-group">
-                <label for="cliente-select">Selecionar Cliente:</label>
+                <label for="cliente-select">👤 Selecionar Cliente:</label>
                 <select id="cliente-select" class="form-control">
                     <option value="">-- Selecione um cliente --</option>
                 </select>
             </div>
             
+            <div class="intelligence-panel">
+                <h4><i class="fas fa-brain"></i> Recomendações Inteligentes</h4>
+                <div class="intelligence-items" id="intelligenceItems">
+                    <!-- Preenchido dinamicamente -->
+                </div>
+            </div>
+            
             <div class="categories">
-                <button class="category-btn active" data-category="basico">PWA Básico</button>
-                <button class="category-btn" data-category="intermediario">PWA Intermediário</button>
-                <button class="category-btn" data-category="avancado">PWA Avançado</button>
+                <button class="category-btn active" data-category="basico">🚀 PWA Básico</button>
+                <button class="category-btn" data-category="intermediario">💼 PWA Intermediário</button>
+                <button class="category-btn" data-category="avancado">🏆 PWA Avançado</button>
+                <button class="category-btn" data-category="ai">🤖 IA & Automação</button>
+                <button class="category-btn" data-category="ecommerce">🛒 E-commerce</button>
+            </div>
+            
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">Todos</button>
+                <button class="filter-btn" data-filter="essencial">Essenciais</button>
+                <button class="filter-btn" data-filter="performance">Performance</button>
+                <button class="filter-btn" data-filter="seguranca">Segurança</button>
+                <button class="filter-btn" data-filter="conversao">Conversão</button>
             </div>
             
             <div class="table-container">
+                <!-- Tabela PWA Básico -->
                 <table id="basico-table">
                     <thead>
                         <tr>
                             <th class="service-name">Item</th>
                             <th>Valor Mínimo</th>
                             <th>Valor Máximo</th>
+                            <th>Recomendado</th>
                             <th>Selecionar</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td class="service-name">Páginas simples (cada)</td>
-                            <td class="price">R$ 80,00</td>
-                            <td class="price">R$ 180,00</td>
+                        <tr data-tags="essencial basico">
+                            <td class="service-name">📄 Páginas institucionais (3-5 páginas)</td>
+                            <td class="price price-min">R$ 1.200,00</td>
+                            <td class="price price-max">R$ 3.500,00</td>
+                            <td><span class="service-tag basico">ESSENCIAL</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="basico" data-item="paginas-simples" data-min="80" data-max="180"></div>
+                                <div class="custom-checkbox" data-service="basico" data-item="paginas-institucionais" data-min="1200" data-max="3500"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Design responsivo básico</td>
-                            <td class="price">R$ 120,00</td>
-                            <td class="price">R$ 300,00</td>
+                        <tr data-tags="essencial performance basico">
+                            <td class="service-name">📱 Design responsivo otimizado</td>
+                            <td class="price price-min">R$ 1.800,00</td>
+                            <td class="price price-max">R$ 4.500,00</td>
+                            <td><span class="service-tag basico">ESSENCIAL</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="basico" data-item="design-basico" data-min="120" data-max="300"></div>
+                                <div class="custom-checkbox" data-service="basico" data-item="design-responsivo" data-min="1800" data-max="4500"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Configuração PWA</td>
-                            <td class="price">R$ 100,00</td>
-                            <td class="price">R$ 250,00</td>
+                        <tr data-tags="essencial basico">
+                            <td class="service-name">⚙️ Configuração PWA completa</td>
+                            <td class="price price-min">R$ 1.000,00</td>
+                            <td class="price price-max">R$ 2.500,00</td>
+                            <td><span class="service-tag basico">ESSENCIAL</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="basico" data-item="config-pwa" data-min="100" data-max="250"></div>
+                                <div class="custom-checkbox" data-service="basico" data-item="config-pwa" data-min="1000" data-max="2500"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Cache básico</td>
-                            <td class="price">R$ 60,00</td>
-                            <td class="price">R$ 150,00</td>
+                        <tr data-tags="performance basico">
+                            <td class="service-name">⚡ Cache inteligente (Service Worker)</td>
+                            <td class="price price-min">R$ 800,00</td>
+                            <td class="price price-max">R$ 2.000,00</td>
+                            <td><span class="service-tag basico">RECOMENDADO</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="basico" data-item="cache-basico" data-min="60" data-max="150"></div>
+                                <div class="custom-checkbox" data-service="basico" data-item="cache-inteligente" data-min="800" data-max="2000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Formulário de contato</td>
-                            <td class="price">R$ 80,00</td>
-                            <td class="price">R$ 200,00</td>
+                        <tr data-tags="conversao essencial basico">
+                            <td class="service-name">📞 Formulário + WhatsApp Business</td>
+                            <td class="price price-min">R$ 600,00</td>
+                            <td class="price price-max">R$ 1.500,00</td>
+                            <td><span class="service-tag basico">ESSENCIAL</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="basico" data-item="formulario-contato" data-min="80" data-max="200"></div>
+                                <div class="custom-checkbox" data-service="basico" data-item="form-whatsapp" data-min="600" data-max="1500"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Integração com WhatsApp</td>
-                            <td class="price">R$ 30,00</td>
-                            <td class="price">R$ 80,00</td>
+                        <tr data-tags="conversao basico">
+                            <td class="service-name">🎬 Player de vídeo + SEO</td>
+                            <td class="price price-min">R$ 900,00</td>
+                            <td class="price price-max">R$ 2.200,00</td>
+                            <td><span class="service-tag basico">RECOMENDADO</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="basico" data-item="whatsapp" data-min="30" data-max="80"></div>
+                                <div class="custom-checkbox" data-service="basico" data-item="player-video-seo" data-min="900" data-max="2200"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Player de vídeo YouTube</td>
-                            <td class="price">R$ 60,00</td>
-                            <td class="price">R$ 150,00</td>
+                        <tr data-tags="performance basico">
+                            <td class="service-name">📊 SEO técnico + Analytics</td>
+                            <td class="price price-min">R$ 1.500,00</td>
+                            <td class="price price-max">R$ 3.000,00</td>
+                            <td><span class="service-tag basico">RECOMENDADO</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="basico" data-item="player-video" data-min="60" data-max="150"></div>
+                                <div class="custom-checkbox" data-service="basico" data-item="seo-tecnico" data-min="1500" data-max="3000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Lista de módulos do YouTube</td>
-                            <td class="price">R$ 90,00</td>
-                            <td class="price">R$ 250,00</td>
+                        <tr data-tags="essencial basico">
+                            <td class="service-name">🚀 Deploy + SSL + CDN</td>
+                            <td class="price price-min">R$ 800,00</td>
+                            <td class="price price-max">R$ 2.000,00</td>
+                            <td><span class="service-tag basico">ESSENCIAL</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="basico" data-item="modulos-youtube" data-min="90" data-max="250"></div>
+                                <div class="custom-checkbox" data-service="basico" data-item="deploy-ssl-cdn" data-min="800" data-max="2000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">SEO inicial</td>
-                            <td class="price">R$ 60,00</td>
-                            <td class="price">R$ 180,00</td>
+                        <tr data-tags="seguranca basico">
+                            <td class="service-name">🔒 Segurança básica + Backups</td>
+                            <td class="price price-min">R$ 1.200,00</td>
+                            <td class="price price-max">R$ 2.800,00</td>
+                            <td><span class="service-tag basico">RECOMENDADO</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="basico" data-item="seo-inicial" data-min="60" data-max="180"></div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="service-name">Deploy + hospedagem</td>
-                            <td class="price">R$ 90,00</td>
-                            <td class="price">R$ 250,00</td>
-                            <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="basico" data-item="deploy-hospedagem" data-min="90" data-max="250"></div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="service-name">Ajustes + suporte inicial</td>
-                            <td class="price">R$ 60,00</td>
-                            <td class="price">R$ 180,00</td>
-                            <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="basico" data-item="ajustes-suporte" data-min="60" data-max="180"></div>
+                                <div class="custom-checkbox" data-service="basico" data-item="seguranca-backups" data-min="1200" data-max="2800"></div>
                             </td>
                         </tr>
                     </tbody>
                 </table>
                 
+                <!-- Tabela PWA Intermediário -->
                 <table id="intermediario-table" style="display: none;">
                     <thead>
                         <tr>
                             <th class="service-name">Item</th>
                             <th>Valor Mínimo</th>
                             <th>Valor Máximo</th>
+                            <th>Recomendado</th>
                             <th>Selecionar</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td class="service-name">Páginas intermediárias (cada)</td>
-                            <td class="price">R$ 120,00</td>
-                            <td class="price">R$ 300,00</td>
+                        <tr data-tags="essencial intermediario">
+                            <td class="service-name">🎨 UI/UX Design customizado</td>
+                            <td class="price price-min">R$ 3.500,00</td>
+                            <td class="price price-max">R$ 8.000,00</td>
+                            <td><span class="service-tag intermediario">ESSENCIAL</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="intermediario" data-item="paginas-intermediarias" data-min="120" data-max="300"></div>
+                                <div class="custom-checkbox" data-service="intermediario" data-item="ui-ux-custom" data-min="3500" data-max="8000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Design custom</td>
-                            <td class="price">R$ 300,00</td>
-                            <td class="price">R$ 900,00</td>
+                        <tr data-tags="essencial seguranca intermediario">
+                            <td class="service-name">🔐 Sistema de login + autenticação</td>
+                            <td class="price price-min">R$ 4.500,00</td>
+                            <td class="price price-max">R$ 10.000,00</td>
+                            <td><span class="service-tag intermediario">ESSENCIAL</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="intermediario" data-item="design-custom" data-min="300" data-max="900"></div>
+                                <div class="custom-checkbox" data-service="intermediario" data-item="login-auth" data-min="4500" data-max="10000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Login + cadastro</td>
-                            <td class="price">R$ 400,00</td>
-                            <td class="price">R$ 1.200,00</td>
+                        <tr data-tags="performance intermediario">
+                            <td class="service-name">💾 Banco de dados local (IndexedDB)</td>
+                            <td class="price price-min">R$ 2.500,00</td>
+                            <td class="price price-max">R$ 6.000,00</td>
+                            <td><span class="service-tag intermediario">RECOMENDADO</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="intermediario" data-item="login-cadastro" data-min="400" data-max="1200"></div>
+                                <div class="custom-checkbox" data-service="intermediario" data-item="indexeddb" data-min="2500" data-max="6000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Notificações básicas</td>
-                            <td class="price">R$ 150,00</td>
-                            <td class="price">R$ 400,00</td>
+                        <tr data-tags="conversao intermediario">
+                            <td class="service-name">📱 Notificações push</td>
+                            <td class="price price-min">R$ 2.000,00</td>
+                            <td class="price price-max">R$ 4.500,00</td>
+                            <td><span class="service-tag intermediario">RECOMENDADO</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="intermediario" data-item="notificacoes-basicas" data-min="150" data-max="400"></div>
+                                <div class="custom-checkbox" data-service="intermediario" data-item="notificacoes-push" data-min="2000" data-max="4500"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Persistência simples (IndexedDB)</td>
-                            <td class="price">R$ 150,00</td>
-                            <td class="price">R$ 500,00</td>
+                        <tr data-tags="performance intermediario">
+                            <td class="service-name">⚡ API REST + CRUD completo</td>
+                            <td class="price price-min">R$ 5.000,00</td>
+                            <td class="price price-max">R$ 12.000,00</td>
+                            <td><span class="service-tag intermediario">ESSENCIAL</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="intermediario" data-item="indexeddb-simples" data-min="150" data-max="500"></div>
+                                <div class="custom-checkbox" data-service="intermediario" data-item="api-rest-crud" data-min="5000" data-max="12000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Integração com Backend Básico</td>
-                            <td class="price">R$ 300,00</td>
-                            <td class="price">R$ 900,00</td>
+                        <tr data-tags="conversao intermediario">
+                            <td class="service-name">⭐ Sistema de avaliações</td>
+                            <td class="price price-min">R$ 3.000,00</td>
+                            <td class="price price-max">R$ 7.000,00</td>
+                            <td><span class="service-tag intermediario">RECOMENDADO</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="intermediario" data-item="backend-basico" data-min="300" data-max="900"></div>
+                                <div class="custom-checkbox" data-service="intermediario" data-item="sistema-avaliacoes" data-min="3000" data-max="7000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Listas e filtros avançados</td>
-                            <td class="price">R$ 200,00</td>
-                            <td class="price">R$ 600,00</td>
+                        <tr data-tags="performance intermediario">
+                            <td class="service-name">🗺️ Geolocalização + Maps</td>
+                            <td class="price price-min">R$ 2.800,00</td>
+                            <td class="price price-max">R$ 6.500,00</td>
+                            <td><span class="service-tag intermediario">OPCIONAL</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="intermediario" data-item="listas-filtros-avancados" data-min="200" data-max="600"></div>
+                                <div class="custom-checkbox" data-service="intermediario" data-item="geolocalizacao-maps" data-min="2800" data-max="6500"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Sistema de avaliações/reviews</td>
-                            <td class="price">R$ 400,00</td>
-                            <td class="price">R$ 1.100,00</td>
+                        <tr data-tags="conversao intermediario">
+                            <td class="service-name">📈 SEO avançado + Schema</td>
+                            <td class="price price-min">R$ 2.500,00</td>
+                            <td class="price price-max">R$ 5.500,00</td>
+                            <td><span class="service-tag intermediario">RECOMENDADO</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="intermediario" data-item="avaliacoes-reviews" data-min="400" data-max="1100"></div>
+                                <div class="custom-checkbox" data-service="intermediario" data-item="seo-avancado" data-min="2500" data-max="5500"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Google Maps / Geolocalização</td>
-                            <td class="price">R$ 250,00</td>
-                            <td class="price">R$ 700,00</td>
+                        <tr data-tags="seguranca intermediario">
+                            <td class="service-name">🛡️ Proteção contra ataques</td>
+                            <td class="price price-min">R$ 3.500,00</td>
+                            <td class="price price-max">R$ 8.000,00</td>
+                            <td><span class="service-tag intermediario">RECOMENDADO</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="intermediario" data-item="geolocalizacao" data-min="250" data-max="700"></div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="service-name">Progress Bar / Sistema de Conclusão</td>
-                            <td class="price">R$ 100,00</td>
-                            <td class="price">R$ 350,00</td>
-                            <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="intermediario" data-item="progress-bar" data-min="100" data-max="350"></div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="service-name">SEO completo + Google Analytics</td>
-                            <td class="price">R$ 150,00</td>
-                            <td class="price">R$ 450,00</td>
-                            <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="intermediario" data-item="seo-completo" data-min="150" data-max="450"></div>
+                                <div class="custom-checkbox" data-service="intermediario" data-item="protecao-ataques" data-min="3500" data-max="8000"></div>
                             </td>
                         </tr>
                     </tbody>
                 </table>
                 
+                <!-- Tabela PWA Avançado -->
                 <table id="avancado-table" style="display: none;">
                     <thead>
                         <tr>
                             <th class="service-name">Item</th>
                             <th>Valor Mínimo</th>
                             <th>Valor Máximo</th>
+                            <th>Recomendado</th>
                             <th>Selecionar</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td class="service-name">Telas avançadas (cada)</td>
-                            <td class="price">R$ 250,00</td>
-                            <td class="price">R$ 800,00</td>
+                        <tr data-tags="essencial avancado">
+                            <td class="service-name">🏗️ Arquitetura escalável</td>
+                            <td class="price price-min">R$ 8.000,00</td>
+                            <td class="price price-max">R$ 20.000,00</td>
+                            <td><span class="service-tag avancado">ESSENCIAL</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="telas-avancadas" data-min="250" data-max="800"></div>
+                                <div class="custom-checkbox" data-service="avancado" data-item="arquitetura-escalavel" data-min="8000" data-max="20000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Design premium (UI/UX)</td>
-                            <td class="price">R$ 800,00</td>
-                            <td class="price">R$ 2.500,00</td>
+                        <tr data-tags="seguranca avancado">
+                            <td class="service-name">👥 Controle de acesso (RBAC)</td>
+                            <td class="price price-min">R$ 12.000,00</td>
+                            <td class="price price-max">R$ 25.000,00</td>
+                            <td><span class="service-tag avancado">ESSENCIAL</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="design-premium" data-min="800" data-max="2500"></div>
+                                <div class="custom-checkbox" data-service="avancado" data-item="controle-acesso-rbac" data-min="12000" data-max="25000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Áreas logadas complexas</td>
-                            <td class="price">R$ 800,00</td>
-                            <td class="price">R$ 2.500,00</td>
+                        <tr data-tags="performance avancado">
+                            <td class="service-name">🎮 Gamificação completa</td>
+                            <td class="price price-min">R$ 15.000,00</td>
+                            <td class="price price-max">R$ 35.000,00</td>
+                            <td><span class="service-tag avancado">PREMIUM</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="areas-logadas-complexas" data-min="800" data-max="2500"></div>
+                                <div class="custom-checkbox" data-service="avancado" data-item="gamificacao-completa" data-min="15000" data-max="35000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Perfis, roles, permissões</td>
-                            <td class="price">R$ 1.000,00</td>
-                            <td class="price">R$ 3.500,00</td>
+                        <tr data-tags="performance avancado">
+                            <td class="service-name">📊 Dashboard em tempo real</td>
+                            <td class="price price-min">R$ 10.000,00</td>
+                            <td class="price price-max">R$ 22.000,00</td>
+                            <td><span class="service-tag avancado">ESSENCIAL</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="perfis-roles-permissoes" data-min="1000" data-max="3500"></div>
+                                <div class="custom-checkbox" data-service="avancado" data-item="dashboard-tempo-real" data-min="10000" data-max="22000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Progresso avançado</td>
-                            <td class="price">R$ 300,00</td>
-                            <td class="price">R$ 900,00</td>
+                        <tr data-tags="performance avancado">
+                            <td class="service-name">💾 IndexedDB avançado + sync</td>
+                            <td class="price price-min">R$ 8.500,00</td>
+                            <td class="price price-max">R$ 18.000,00</td>
+                            <td><span class="service-tag avancado">ESSENCIAL</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="progresso-avancado" data-min="300" data-max="900"></div>
+                                <div class="custom-checkbox" data-service="avancado" data-item="indexeddb-avancado-sync" data-min="8500" data-max="18000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Gamificação completa</td>
-                            <td class="price">R$ 1.500,00</td>
-                            <td class="price">R$ 5.000,00</td>
+                        <tr data-tags="performance avancado">
+                            <td class="service-name">🔄 Sincronização offline/online</td>
+                            <td class="price price-min">R$ 12.000,00</td>
+                            <td class="price price-max">R$ 28.000,00</td>
+                            <td><span class="service-tag avancado">ESSENCIAL</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="gamificacao-completa" data-min="1500" data-max="5000"></div>
+                                <div class="custom-checkbox" data-service="avancado" data-item="sincronizacao-offline" data-min="12000" data-max="28000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">IA integrada</td>
-                            <td class="price">R$ 2.000,00</td>
-                            <td class="price">R$ 6.000,00</td>
+                        <tr data-tags="conversao avancado">
+                            <td class="service-name">🔔 Push notifications avançadas</td>
+                            <td class="price price-min">R$ 6.000,00</td>
+                            <td class="price price-max">R$ 14.000,00</td>
+                            <td><span class="service-tag avancado">RECOMENDADO</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="ia-integrada" data-min="2000" data-max="6000"></div>
+                                <div class="custom-checkbox" data-service="avancado" data-item="push-avancadas" data-min="6000" data-max="14000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Dashboards avançados</td>
-                            <td class="price">R$ 1.200,00</td>
-                            <td class="price">R$ 4.000,00</td>
+                        <tr data-tags="seguranca avancado">
+                            <td class="service-name">🔐 Multitenancy + Isolamento</td>
+                            <td class="price price-min">R$ 20.000,00</td>
+                            <td class="price price-max">R$ 45.000,00</td>
+                            <td><span class="service-tag avancado">PREMIUM</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="dashboards-avancados" data-min="1200" data-max="4000"></div>
+                                <div class="custom-checkbox" data-service="avancado" data-item="multitenancy-isolamento" data-min="20000" data-max="45000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">IndexedDB avançado</td>
-                            <td class="price">R$ 400,00</td>
-                            <td class="price">R$ 1.500,00</td>
+                        <tr data-tags="performance avancado">
+                            <td class="service-name">💬 Chat em tempo real</td>
+                            <td class="price price-min">R$ 15.000,00</td>
+                            <td class="price price-max">R$ 30.000,00</td>
+                            <td><span class="service-tag avancado">PREMIUM</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="indexeddb-avancado" data-min="400" data-max="1500"></div>
+                                <div class="custom-checkbox" data-service="avancado" data-item="chat-tempo-real" data-min="15000" data-max="30000"></div>
                             </td>
                         </tr>
+                    </tbody>
+                </table>
+                
+                <!-- Tabela IA & Automação -->
+                <table id="ai-table" style="display: none;">
+                    <thead>
                         <tr>
-                            <td class="service-name">Offline completo (Full Offline)</td>
-                            <td class="price">R$ 1.500,00</td>
-                            <td class="price">R$ 4.000,00</td>
+                            <th class="service-name">Item</th>
+                            <th>Valor Mínimo</th>
+                            <th>Valor Máximo</th>
+                            <th>Recomendado</th>
+                            <th>Selecionar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-tags="conversao ai">
+                            <td class="service-name">🤖 Chatbot inteligente</td>
+                            <td class="price price-min">R$ 5.000,00</td>
+                            <td class="price price-max">R$ 15.000,00</td>
+                            <td><span class="service-tag basico">RECOMENDADO</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="offline-completo" data-min="1500" data-max="4000"></div>
+                                <div class="custom-checkbox" data-service="ai" data-item="chatbot-inteligente" data-min="5000" data-max="15000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Sincronização online/offline</td>
-                            <td class="price">R$ 2.000,00</td>
-                            <td class="price">R$ 6.000,00</td>
+                        <tr data-tags="conversao ai">
+                            <td class="service-name">🎯 Recomendação por IA</td>
+                            <td class="price price-min">R$ 8.000,00</td>
+                            <td class="price price-max">R$ 20.000,00</td>
+                            <td><span class="service-tag intermediario">RECOMENDADO</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="sincronizacao-online-offline" data-min="2000" data-max="6000"></div>
+                                <div class="custom-checkbox" data-service="ai" data-item="recomendacao-ia" data-min="8000" data-max="20000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Push avançado</td>
-                            <td class="price">R$ 500,00</td>
-                            <td class="price">R$ 1.800,00</td>
+                        <tr data-tags="performance ai">
+                            <td class="service-name">📊 Análise preditiva</td>
+                            <td class="price price-min">R$ 12.000,00</td>
+                            <td class="price price-max">R$ 30.000,00</td>
+                            <td><span class="service-tag avancado">PREMIUM</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="push-avancado" data-min="500" data-max="1800"></div>
+                                <div class="custom-checkbox" data-service="ai" data-item="analise-preditiva" data-min="12000" data-max="30000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Integrações de pagamento</td>
-                            <td class="price">R$ 700,00</td>
-                            <td class="price">R$ 2.000,00</td>
+                        <tr data-tags="performance ai">
+                            <td class="service-name">🖼️ Visão computacional</td>
+                            <td class="price price-min">R$ 15.000,00</td>
+                            <td class="price price-max">R$ 40.000,00</td>
+                            <td><span class="service-tag avancado">PREMIUM</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="integracoes-pagamento" data-min="700" data-max="2000"></div>
+                                <div class="custom-checkbox" data-service="ai" data-item="visao-computacional" data-min="15000" data-max="40000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Integrações pesadas de API</td>
-                            <td class="price">R$ 1.500,00</td>
-                            <td class="price">R$ 5.000,00</td>
+                        <tr data-tags="conversao ai">
+                            <td class="service-name">💬 Processamento de linguagem</td>
+                            <td class="price price-min">R$ 10.000,00</td>
+                            <td class="price price-max">R$ 25.000,00</td>
+                            <td><span class="service-tag intermediario">RECOMENDADO</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="integracoes-api-pesadas" data-min="1500" data-max="5000"></div>
+                                <div class="custom-checkbox" data-service="ai" data-item="processamento-linguagem" data-min="10000" data-max="25000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Sistema multiusuário</td>
-                            <td class="price">R$ 3.000,00</td>
-                            <td class="price">R$ 9.000,00</td>
+                        <tr data-tags="performance ai">
+                            <td class="service-name">⚡ Automação de processos</td>
+                            <td class="price price-min">R$ 7.000,00</td>
+                            <td class="price price-max">R$ 18.000,00</td>
+                            <td><span class="service-tag intermediario">RECOMENDADO</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="sistema-multiusuario" data-min="3000" data-max="9000"></div>
+                                <div class="custom-checkbox" data-service="ai" data-item="automacao-processos" data-min="7000" data-max="18000"></div>
                             </td>
                         </tr>
+                    </tbody>
+                </table>
+                
+                <!-- Tabela E-commerce -->
+                <table id="ecommerce-table" style="display: none;">
+                    <thead>
                         <tr>
-                            <td class="service-name">Chats, fóruns, comunidade</td>
-                            <td class="price">R$ 1.800,00</td>
-                            <td class="price">R$ 5.500,00</td>
+                            <th class="service-name">Item</th>
+                            <th>Valor Mínimo</th>
+                            <th>Valor Máximo</th>
+                            <th>Recomendado</th>
+                            <th>Selecionar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-tags="essencial ecommerce">
+                            <td class="service-name">🛍️ Catálogo de produtos</td>
+                            <td class="price price-min">R$ 4.000,00</td>
+                            <td class="price price-max">R$ 10.000,00</td>
+                            <td><span class="service-tag basico">ESSENCIAL</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="chats-comunidade" data-min="1800" data-max="5500"></div>
+                                <div class="custom-checkbox" data-service="ecommerce" data-item="catalogo-produtos" data-min="4000" data-max="10000"></div>
                             </td>
                         </tr>
-                        <tr>
-                            <td class="service-name">Admin completo</td>
-                            <td class="price">R$ 1.500,00</td>
-                            <td class="price">R$ 4.500,00</td>
+                        <tr data-tags="essencial seguranca ecommerce">
+                            <td class="service-name">💳 Gateway de pagamentos</td>
+                            <td class="price price-min">R$ 3.500,00</td>
+                            <td class="price price-max">R$ 8.000,00</td>
+                            <td><span class="service-tag basico">ESSENCIAL</span></td>
                             <td class="checkbox-container">
-                                <div class="custom-checkbox" data-service="avancado" data-item="admin-completo" data-min="1500" data-max="4500"></div>
+                                <div class="custom-checkbox" data-service="ecommerce" data-item="gateway-pagamentos" data-min="3500" data-max="8000"></div>
+                            </td>
+                        </tr>
+                        <tr data-tags="conversao ecommerce">
+                            <td class="service-name">📦 Sistema de carrinho</td>
+                            <td class="price price-min">R$ 2.500,00</td>
+                            <td class="price price-max">R$ 6.000,00</td>
+                            <td><span class="service-tag basico">ESSENCIAL</span></td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="ecommerce" data-item="sistema-carrinho" data-min="2500" data-max="6000"></div>
+                            </td>
+                        </tr>
+                        <tr data-tags="conversao ecommerce">
+                            <td class="service-name">🚚 Cálculo de frete</td>
+                            <td class="price price-min">R$ 2.000,00</td>
+                            <td class="price price-max">R$ 5.000,00</td>
+                            <td><span class="service-tag intermediario">RECOMENDADO</span></td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="ecommerce" data-item="calculo-frete" data-min="2000" data-max="5000"></div>
+                            </td>
+                        </tr>
+                        <tr data-tags="seguranca ecommerce">
+                            <td class="service-name">🔐 Área do cliente</td>
+                            <td class="price price-min">R$ 4.500,00</td>
+                            <td class="price price-max">R$ 10.000,00</td>
+                            <td><span class="service-tag intermediario">RECOMENDADO</span></td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="ecommerce" data-item="area-cliente" data-min="4500" data-max="10000"></div>
+                            </td>
+                        </tr>
+                        <tr data-tags="performance ecommerce">
+                            <td class="service-name">📊 Painel administrativo</td>
+                            <td class="price price-min">R$ 6.000,00</td>
+                            <td class="price price-max">R$ 15.000,00</td>
+                            <td><span class="service-tag intermediario">ESSENCIAL</span></td>
+                            <td class="checkbox-container">
+                                <div class="custom-checkbox" data-service="ecommerce" data-item="painel-administrativo" data-min="6000" data-max="15000"></div>
                             </td>
                         </tr>
                     </tbody>
@@ -952,53 +1267,104 @@
             </div>
             
             <div class="summary">
-                <h3>Resumo do Orçamento</h3>
+                <h3>📊 Resumo do Orçamento</h3>
                 <div id="summary-items">
-                    </div>
+                    <!-- Preenchido dinamicamente -->
+                </div>
                 <div class="summary-item summary-total">
-                    <span>Total Estimado:</span>
+                    <span>💰 Total Estimado:</span>
                     <span id="total-estimado">R$ 0,00</span>
+                </div>
+                <div class="summary-item">
+                    <span>📈 Média Recomendada:</span>
+                    <span id="media-recomendada">R$ 0,00</span>
+                </div>
+                
+                <div class="summary-recommendation" id="recommendation-box" style="display: none;">
+                    <h4><i class="fas fa-lightbulb"></i> Recomendação Inteligente</h4>
+                    <p id="recommendation-text"></p>
                 </div>
             </div>
             
             <div class="form-group">
-                <label for="observacoes">Observações:</label>
+                <label for="observacoes">📝 Observações:</label>
                 <textarea id="observacoes" placeholder="Adicione observações sobre este orçamento..."></textarea>
             </div>
             
-            <button class="btn btn-success" id="salvar-orcamento">Salvar Orçamento</button>
-            <button class="btn" id="limpar-orcamento">Limpar Seleção</button>
+            <button class="btn btn-success" id="salvar-orcamento">
+                <i class="fas fa-save"></i> Salvar Orçamento
+            </button>
+            <button class="btn btn-warning" id="limpar-orcamento">
+                <i class="fas fa-broom"></i> Limpar Seleção
+            </button>
+            <button class="btn btn-info" id="gerar-proposta">
+                <i class="fas fa-file-contract"></i> Gerar Proposta
+            </button>
         </div>
         
         <div class="tab-content" id="clientes-tab">
-            <h2>Clientes Cadastrados</h2>
+            <h2><i class="fas fa-users"></i> Clientes Cadastrados</h2>
             <div id="clientes-lista" class="client-list">
-                </div>
+                <!-- Preenchido dinamicamente -->
+            </div>
         </div>
         
         <div class="tab-content" id="cadastro-tab">
-            <h2>Cadastrar Novo Cliente</h2>
+            <h2><i class="fas fa-user-plus"></i> Cadastrar Novo Cliente</h2>
             <div class="form-group">
-                <label for="nome-cliente">Nome do Cliente:</label>
+                <label for="nome-cliente">👤 Nome do Cliente:</label>
                 <input type="text" id="nome-cliente" placeholder="Digite o nome completo">
             </div>
             <div class="form-group">
-                <label for="email-cliente">E-mail:</label>
+                <label for="email-cliente">📧 E-mail:</label>
                 <input type="email" id="email-cliente" placeholder="Digite o e-mail">
             </div>
             <div class="form-group">
-                <label for="telefone-cliente">Telefone:</label>
+                <label for="telefone-cliente">📱 Telefone:</label>
                 <input type="text" id="telefone-cliente" placeholder="Digite o telefone">
             </div>
             <div class="form-group">
-                <label for="empresa-cliente">Empresa:</label>
+                <label for="empresa-cliente">🏢 Empresa:</label>
                 <input type="text" id="empresa-cliente" placeholder="Digite o nome da empresa">
             </div>
             <div class="form-group">
-                <label for="observacoes-cliente">Observações:</label>
+                <label for="segmento-cliente">🎯 Segmento:</label>
+                <select id="segmento-cliente" class="form-control">
+                    <option value="">Selecione o segmento</option>
+                    <option value="tecnologia">Tecnologia</option>
+                    <option value="varejo">Varejo</option>
+                    <option value="servicos">Serviços</option>
+                    <option value="educacao">Educação</option>
+                    <option value="saude">Saúde</option>
+                    <option value="financeiro">Financeiro</option>
+                    <option value="imobiliario">Imobiliário</option>
+                    <option value="outro">Outro</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="tamanho-empresa">📏 Tamanho da Empresa:</label>
+                <select id="tamanho-empresa" class="form-control">
+                    <option value="">Selecione o tamanho</option>
+                    <option value="micro">Micro (1-9 funcionários)</option>
+                    <option value="pequena">Pequena (10-49 funcionários)</option>
+                    <option value="media">Média (50-249 funcionários)</option>
+                    <option value="grande">Grande (250+ funcionários)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="observacoes-cliente">📝 Observações:</label>
                 <textarea id="observacoes-cliente" placeholder="Observações sobre o cliente..."></textarea>
             </div>
-            <button class="btn btn-success" id="salvar-cliente">Salvar Cliente</button>
+            <button class="btn btn-success" id="salvar-cliente">
+                <i class="fas fa-save"></i> Salvar Cliente
+            </button>
+        </div>
+        
+        <div class="tab-content" id="orcamentos-tab">
+            <h2><i class="fas fa-file-invoice-dollar"></i> Orçamentos Salvos</h2>
+            <div id="orcamentos-lista" class="client-list">
+                <!-- Preenchido dinamicamente -->
+            </div>
         </div>
     </div>
 
@@ -1014,9 +1380,10 @@
         // Inicializar o banco de dados Dexie
         const db = new Dexie("OrcamentosDB");
         
-        db.version(1).stores({
-            clientes: '++id, nome, email, telefone, empresa, observacoes, dataCadastro',
-            orcamentos: '++id, clienteId, itens, totalMin, totalMax, observacoes, dataCriacao'
+        db.version(2).stores({
+            clientes: '++id, nome, email, telefone, empresa, segmento, tamanho, observacoes, dataCadastro',
+            orcamentos: '++id, clienteId, clienteNome, itens, totalMin, totalMax, media, observacoes, dataCriacao, status',
+            configuracoes: 'key, value'
         });
         
         document.addEventListener('DOMContentLoaded', function() {
@@ -1024,20 +1391,29 @@
             const tabBtns = document.querySelectorAll('.tab-btn');
             const tabContents = document.querySelectorAll('.tab-content');
             const categoryBtns = document.querySelectorAll('.category-btn');
+            const filterBtns = document.querySelectorAll('.filter-btn');
             const tables = {
                 basico: document.getElementById('basico-table'),
                 intermediario: document.getElementById('intermediario-table'),
-                avancado: document.getElementById('avancado-table')
+                avancado: document.getElementById('avancado-table'),
+                ai: document.getElementById('ai-table'),
+                ecommerce: document.getElementById('ecommerce-table')
             };
             
             const checkboxes = document.querySelectorAll('.custom-checkbox');
             const summaryItems = document.getElementById('summary-items');
             const totalEstimado = document.getElementById('total-estimado');
+            const mediaRecomendada = document.getElementById('media-recomendada');
             const clienteSelect = document.getElementById('cliente-select');
             const salvarOrcamentoBtn = document.getElementById('salvar-orcamento');
             const limparOrcamentoBtn = document.getElementById('limpar-orcamento');
+            const gerarPropostaBtn = document.getElementById('gerar-proposta');
             const salvarClienteBtn = document.getElementById('salvar-cliente');
             const clientesLista = document.getElementById('clientes-lista');
+            const orcamentosLista = document.getElementById('orcamentos-lista');
+            const intelligenceItems = document.getElementById('intelligenceItems');
+            const recommendationBox = document.getElementById('recommendation-box');
+            const recommendationText = document.getElementById('recommendation-text');
 
             // Elementos do Modal
             const explanationModal = document.getElementById('explanation-modal');
@@ -1050,7 +1426,6 @@
             const body = document.body;
 
             // --- Lógica Dark Mode ---
-            // 1. Carregar Preferência
             const savedTheme = localStorage.getItem('theme');
             if (savedTheme === 'dark' || !savedTheme) {
                 body.classList.add('dark-mode');
@@ -1060,7 +1435,6 @@
                 darkModeToggle.checked = false;
             }
             
-            // 2. Alternar Tema
             darkModeToggle.addEventListener('change', function() {
                 if (this.checked) {
                     body.classList.add('dark-mode');
@@ -1071,70 +1445,238 @@
                 }
             });
 
-            // Definições das explicações dos serviços (COMPLETAS)
+            // Definições das explicações dos serviços (ATUALIZADAS)
             const SERVICE_EXPLANATIONS = {
                 // PWA Básico
-                'paginas-simples': { name: 'Páginas simples (cada)', explanation: 'Descrição: Páginas estáticas com texto e imagens para apresentar informações básicas.\nFinalidade: Exibir conteúdo institucional ou informativo.\nImpacto: Melhora a organização e dá sensação de app completo.\nManutenção: Baixa — só quando o cliente altera o conteúdo.\nComplexidade: Baixa.' },
-                'design-basico': { name: 'Design responsivo básico', explanation: 'Descrição: Adaptação visual da interface para funcionar em qualquer tela (desktop, tablet, celular) utilizando layouts padrão.\nFinalidade: Garantir usabilidade em todos os dispositivos.\nImpacto: Aumenta o alcance e a satisfação do usuário mobile.\nManutenção: Média — ocasionalmente exige ajustes finos.\nComplexidade: Baixa a Média.' },
-                'config-pwa': { name: 'Configuração PWA', explanation: 'Descrição: Configuração do Service Worker e Manifest para permitir a instalação na tela inicial e funcionalidades offline básicas.\nFinalidade: Transformar o site em um aplicativo instalável.\nImpacto: Retenção de usuários (ícone na tela inicial) e acesso rápido.\nManutenção: Baixa — ajustes no início do projeto.\nComplexidade: Baixa.' },
-                'cache-basico': { name: 'Cache básico', explanation: 'Descrição: Armazenamento de arquivos estáticos (CSS, JS, imagens) no dispositivo do usuário.\nFinalidade: Permitir o carregamento instantâneo de telas já visitadas e acesso offline básico.\nImpacto: Acelera o tempo de carregamento e melhora a experiência offline.\nManutenção: Baixa.\nComplexidade: Baixa.' },
-                'formulario-contato': { name: 'Formulário de contato', explanation: 'Descrição: Implementação de um formulário simples para coleta de dados ou mensagens (integração via e-mail ou backend simples).\nFinalidade: Captura de leads e comunicação direta.\nImpacto: Gera oportunidades de negócio para o cliente.\nManutenção: Média — monitoramento de falhas de envio.\nComplexidade: Baixa.' },
-                'whatsapp': { name: 'Integração com WhatsApp', explanation: 'Descrição: Adição de um botão flutuante para contato direto via WhatsApp.\nFinalidade: Oferecer um canal de comunicação imediato e familiar.\nImpacto: Agiliza o atendimento ao cliente.\nManutenção: Baixa.\nComplexidade: Baixa.' },
-                'player-video': { name: 'Player de vídeo YouTube', explanation: 'Descrição: Incorporação de vídeos do YouTube em páginas específicas.\nFinalidade: Apresentação de conteúdo audiovisual de forma simples.\nImpacto: Enriquecimento do conteúdo sem sobrecarregar a hospedagem.\nManutenção: Baixa.\nComplexidade: Baixa.' },
-                'modulos-youtube': { name: 'Lista de módulos do YouTube', explanation: 'Descrição: Integração com a API do YouTube para exibir uma galeria dinâmica de vídeos de um canal ou playlist.\nFinalidade: Manter o conteúdo audiovisual atualizado automaticamente.\nImpacto: Mais dinamismo e redução de trabalho manual.\nManutenção: Média — depende da estabilidade da API do YouTube.\nComplexidade: Média.' },
-                'seo-inicial': { name: 'SEO inicial', explanation: 'Descrição: Configuração de metatags essenciais (título, descrição, Open Graph) e URLs amigáveis.\nFinalidade: Preparar o PWA para ser indexado e ranquear no Google.\nImpacto: Melhora a visibilidade inicial nos motores de busca.\nManutenção: Baixa — ajustes feitos uma única vez.\nComplexidade: Baixa.' },
-                'deploy-hospedagem': { name: 'Deploy + hospedagem', explanation: 'Descrição: Processo de colocar o código no servidor e configurar o ambiente (domínio, SSL, CDN).\nFinalidade: Tornar o PWA acessível ao público na internet.\nImpacto: Disponibilidade e segurança do aplicativo.\nManutenção: Média — monitoramento do servidor.\nComplexidade: Baixa a Média (depende da infraestrutura).' },
-                'ajustes-suporte': { name: 'Ajustes + suporte inicial', explanation: 'Descrição: Período de tempo para pequenos ajustes e correção de bugs após a entrega inicial.\nFinalidade: Garantir a estabilidade e a satisfação nos primeiros dias de uso.\nImpacto: Minimiza problemas pós-lançamento.\nManutenção: N/A (serviço inicial).\nComplexidade: N/A (pacote de horas).' },
+                'paginas-institucionais': { 
+                    name: 'Páginas institucionais (3-5 páginas)', 
+                    explanation: 'DESCRIÇÃO: Desenvolvimento de 3 a 5 páginas estáticas otimizadas para apresentar sua empresa/produto.\n\nFINALIDADE: Estabelecer presença online profissional.\n\nIMPACTO: Credibilidade imediata e base sólida para expansão.\n\nTEMPO: 5-10 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para qualquer negócio digital.'
+                },
+                'design-responsivo': { 
+                    name: 'Design responsivo otimizado', 
+                    explanation: 'DESCRIÇÃO: Interface que se adapta perfeitamente a qualquer dispositivo (mobile 60%, tablet 15%, desktop 25%).\n\nFINALIDADE: Garantir experiência excelente em todos os dispositivos.\n\nIMPACTO: Aumento de 40% na retenção mobile.\n\nTEMPO: 7-12 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL - 85% dos acessos são mobile.'
+                },
+                'config-pwa': { 
+                    name: 'Configuração PWA completa', 
+                    explanation: 'DESCRIÇÃO: Transformação do site em aplicativo instalável com Service Worker e Manifest.\n\nFINALIDADE: App nativo sem lojas de aplicativos.\n\nIMPACTO: Aumento de 25% no engajamento.\n\nTEMPO: 3-5 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para retenção de usuários.'
+                },
+                'cache-inteligente': { 
+                    name: 'Cache inteligente (Service Worker)', 
+                    explanation: 'DESCRIÇÃO: Sistema de cache que armazena arquivos para carregamento instantâneo.\n\nFINALIDADE: Velocidade de carregamento < 3 segundos.\n\nIMPACTO: Redução de 70% na taxa de rejeição.\n\nTEMPO: 4-6 dias úteis\n\nRECOMENDAÇÃO: ALTA para sites com conteúdo estático.'
+                },
+                'form-whatsapp': { 
+                    name: 'Formulário + WhatsApp Business', 
+                    explanation: 'DESCRIÇÃO: Sistema de captura de leads com integração direta ao WhatsApp.\n\nFINALIDADE: Conversão imediata de visitantes em clientes.\n\nIMPACTO: Aumento de 35% nas conversões.\n\nTEMPO: 3-5 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para negócios locais.'
+                },
+                'player-video-seo': { 
+                    name: 'Player de vídeo + SEO', 
+                    explanation: 'DESCRIÇÃO: Player otimizado com metadados para indexação no Google.\n\nFINALIDADE: Apresentação multimídia com SEO.\n\nIMPACTO: Aumento de 50% no tempo de sessão.\n\nTEMPO: 4-7 dias úteis\n\nRECOMENDAÇÃO: MÉDIA para conteúdos visuais.'
+                },
+                'seo-tecnico': { 
+                    name: 'SEO técnico + Analytics', 
+                    explanation: 'DESCRIÇÃO: Otimização técnica completa com Google Analytics integrado.\n\nFINALIDADE: Melhor rankeamento e métricas de desempenho.\n\nIMPACTO: Aumento de 30% no tráfego orgânico.\n\nTEMPO: 5-8 dias úteis\n\nRECOMENDAÇÃO: ALTA para visibilidade orgânica.'
+                },
+                'deploy-ssl-cdn': { 
+                    name: 'Deploy + SSL + CDN', 
+                    explanation: 'DESCRIÇÃO: Hospedagem premium com certificado SSL e CDN global.\n\nFINALIDADE: Site rápido, seguro e sempre disponível.\n\nIMPACTO: 99.9% uptime e segurança HTTPS.\n\nTEMPO: 1-2 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para qualquer site.'
+                },
+                'seguranca-backups': { 
+                    name: 'Segurança básica + Backups', 
+                    explanation: 'DESCRIÇÃO: Proteção contra ataques básicos e sistema de backups automáticos.\n\nFINALIDADE: Segurança de dados e recuperação rápida.\n\nIMPACTO: Prevenção de 95% dos ataques comuns.\n\nTEMPO: 3-5 dias úteis\n\nRECOMENDAÇÃO: MÉDIA para proteção de dados.'
+                },
                 
                 // PWA Intermediário
-                'paginas-intermediarias': { name: 'Páginas intermediárias (cada)', explanation: 'Descrição: Páginas com elementos dinâmicos, interações ou lógica de apresentação de dados (ex: filtros simples, listas dinâmicas).\nFinalidade: Oferecer mais interatividade ao usuário.\nImpacto: Melhora a experiência de navegação e busca por conteúdo.\nManutenção: Média.\nComplexidade: Média.' },
-                'design-custom': { name: 'Design custom', explanation: 'Descrição: Criação de um layout visual único e personalizado, baseado no branding e briefing do cliente, fugindo dos templates padrões.\nFinalidade: Estabelecer uma identidade visual forte e profissional.\nImpacto: Diferenciação no mercado e maior credibilidade.\nManutenção: Média.\nComplexidade: Média.' },
-                'login-cadastro': { name: 'Login + cadastro', explanation: 'Descrição: Implementação de sistema de autenticação de usuários (login/logout) e criação de novas contas, com armazenamento em banco de dados.\nFinalidade: Restringir acesso a áreas privadas e personalizar a experiência.\nImpacto: Permite a construção de comunidades e serviços exclusivos.\nManutenção: Alta — gestão de senhas e segurança.\nComplexidade: Média a Alta.' },
-                'notificacoes-basicas': { name: 'Notificações básicas', explanation: 'Descrição: Implementação de notificações de push simples (para todos os usuários) ou alertas internos básicos.\nFinalidade: Comunicar novidades e avisos urgentes.\nImpacto: Aumenta o retorno de usuários.\nManutenção: Média.\nComplexidade: Média.' },
-                'indexeddb-simples': { name: 'Persistência simples (IndexedDB)', explanation: 'Descrição: Uso básico do IndexedDB para armazenar dados simples (como preferências de usuário ou um pequeno cache de produtos) localmente.\nFinalidade: Melhorar a performance e permitir uso offline básico de algumas telas.\nImpacto: Carregamento mais rápido de conteúdo.\nManutenção: Média.\nComplexidade: Média.' },
-                'backend-basico': { name: 'Integração com Backend Básico', explanation: 'Descrição: Conexão com um serviço de backend (API) simples para criar, ler, atualizar e deletar dados (CRUD básico).\nFinalidade: Armazenamento e gerenciamento de dados do sistema.\nImpacto: Transforma o app em uma ferramenta de gestão de dados.\nManutenção: Média.\nComplexidade: Média.' },
-                'listas-filtros-avancados': { name: 'Listas e filtros avançados', explanation: 'Descrição: Implementação de listagens dinâmicas com múltiplos filtros (por data, status, categoria) e paginação.\nFinalidade: Facilitar a busca e gestão de grandes volumes de dados.\nImpacto: Melhora a produtividade do usuário.\nManutenção: Média.\nComplexidade: Média.' },
-                'avaliacoes-reviews': { name: 'Sistema de avaliações/reviews', explanation: 'Descrição: Permite que usuários avaliem produtos ou serviços com estrelas e comentários, exibindo a média.\nFinalidade: Construir prova social e credibilidade.\nImpacto: Aumenta a confiança e conversão.\nManutenção: Média (moderação de conteúdo).\nComplexidade: Média.' },
-                'geolocalizacao': { name: 'Google Maps / Geolocalização', explanation: 'Descrição: Integração com o Google Maps para exibir localização ou rastrear a posição do usuário.\nFinalidade: Oferecer serviços baseados em localização (ex: encontrar lojas próximas).\nImpacto: Adiciona valor prático e contextual ao app.\nManutenção: Média (dependência da API do Google).\nComplexidade: Média.' },
-                'progress-bar': { name: 'Progress Bar / Sistema de Conclusão', explanation: 'Descrição: Barras de progresso visuais para mostrar o status de conclusão de tarefas ou perfis.\nFinalidade: Motivar o usuário a completar tarefas.\nImpacto: Melhora a retenção e o engajamento.\nManutenção: Baixa.\nComplexidade: Baixa a Média.' },
-                'seo-completo': { name: 'SEO completo + Google Analytics', explanation: 'Descrição: Otimização de performance, estrutura de dados (Schema Markup), e integração total com o Google Analytics para monitoramento de tráfego.\nFinalidade: Maximizar o ranqueamento nos motores de busca e coletar dados de uso.\nImpacto: Aumenta o tráfego orgânico e fornece insights de negócio.\nManutenção: Média.\nComplexidade: Média.' },
+                'ui-ux-custom': { 
+                    name: 'UI/UX Design customizado', 
+                    explanation: 'DESCRIÇÃO: Design exclusivo baseado em pesquisa de usuários e branding.\n\nFINALIDADE: Experiência única e memorável.\n\nIMPACTO: Aumento de 45% na satisfação do usuário.\n\nTEMPO: 10-15 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para diferenciação.'
+                },
+                'login-auth': { 
+                    name: 'Sistema de login + autenticação', 
+                    explanation: 'DESCRIÇÃO: Autenticação segura com múltiplos métodos (email, Google, Facebook).\n\nFINALIDADE: Acesso seguro a áreas privadas.\n\nIMPACTO: Proteção de dados sensíveis.\n\nTEMPO: 8-12 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para apps com usuários.'
+                },
+                'indexeddb': { 
+                    name: 'Banco de dados local (IndexedDB)', 
+                    explanation: 'DESCRIÇÃO: Armazenamento local para dados do usuário.\n\nFINALIDADE: Funcionalidade offline e performance.\n\nIMPACTO: Carregamento 5x mais rápido.\n\nTEMPO: 7-10 dias úteis\n\nRECOMENDAÇÃO: ALTA para apps com dados.'
+                },
+                'notificacoes-push': { 
+                    name: 'Notificações push', 
+                    explanation: 'DESCRIÇÃO: Sistema de notificações para reengajar usuários.\n\nFINALIDADE: Manter usuários envolvidos.\n\nIMPACTO: Aumento de 20% na retenção.\n\nTEMPO: 5-8 dias úteis\n\nRECOMENDAÇÃO: MÉDIA para engajamento.'
+                },
+                'api-rest-crud': { 
+                    name: 'API REST + CRUD completo', 
+                    explanation: 'DESCRIÇÃO: Backend completo com operações CRUD.\n\nFINALIDADE: Gestão de dados dinâmicos.\n\nIMPACTO: Escalabilidade e flexibilidade.\n\nTEMPO: 12-18 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para apps dinâmicos.'
+                },
+                'sistema-avaliacoes': { 
+                    name: 'Sistema de avaliações', 
+                    explanation: 'DESCRIÇÃO: Sistema de reviews com moderação.\n\nFINALIDADE: Construir confiança social.\n\nIMPACTO: Aumento de 30% nas conversões.\n\nTEMPO: 6-9 dias úteis\n\nRECOMENDAÇÃO: ALTA para e-commerce.'
+                },
+                'geolocalizacao-maps': { 
+                    name: 'Geolocalização + Maps', 
+                    explanation: 'DESCRIÇÃO: Integração com Google Maps API.\n\nFINALIDADE: Funcionalidades baseadas em localização.\n\nIMPACTO: Experiência contextual relevante.\n\nTEMPO: 7-10 dias úteis\n\nRECOMENDAÇÃO: MÉDIA para negócios locais.'
+                },
+                'seo-avancado': { 
+                    name: 'SEO avançado + Schema', 
+                    explanation: 'DESCRIÇÃO: Schema markup e otimização avançada.\n\nFINALIDADE: Rich snippets e melhor rankeamento.\n\nIMPACTO: CTR 35% maior nos resultados.\n\nTEMPO: 8-12 dias úteis\n\nRECOMENDAÇÃO: ALTA para competição alta.'
+                },
+                'protecao-ataques': { 
+                    name: 'Proteção contra ataques', 
+                    explanation: 'DESCRIÇÃO: Firewall e proteção contra XSS, SQLi, CSRF.\n\nFINALIDADE: Segurança empresarial.\n\nIMPACTO: Proteção contra 99% dos ataques.\n\nTEMPO: 10-14 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para dados sensíveis.'
+                },
                 
                 // PWA Avançado
-                'telas-avancadas': { name: 'Telas avançadas (cada)', explanation: 'Descrição: Telas com grande volume de dados, editores complexos, gráficos interativos ou mapas.\nFinalidade: Exibir e manipular informações complexas de forma eficiente.\nImpacto: Capacidade de gerenciar grandes fluxos de trabalho dentro do app.\nManutenção: Alta.\nComplexidade: Alta.' },
-                'design-premium': { name: 'Design premium (UI/UX)', explanation: 'Descrição: Processo completo de User Experience (UX) e User Interface (UI) para a melhor usabilidade e estética.\nFinalidade: Garantir que o aplicativo seja intuitivo, eficiente e visualmente impecável.\nImpacto: Altíssima satisfação do usuário, maior taxa de conversão e menor suporte.\nManutenção: Baixa a Média.\nComplexidade: Alta.' },
-                'areas-logadas-complexas': { name: 'Áreas logadas complexas', explanation: 'Descrição: Seções restritas com múltiplas funcionalidades, fluxo de trabalho e diferentes tipos de formulários/interações (ex: área de membros com sub-sistemas).\nFinalidade: Oferecer um portal de serviços ou gestão robusto para usuários logados.\nImpacto: Centralização de serviços e aumento da proposta de valor.\nManutenção: Alta.\nComplexidade: Alta.' },
-                'perfis-roles-permissoes': { name: 'Perfis, roles, permissões', explanation: 'Descrição: Criação de diferentes níveis de usuário (ex: Admin, Gerente, Cliente) com acesso e permissões variadas (ACL).\nFinalidade: Controlar rigidamente o que cada usuário pode ver e fazer no sistema (segurança).\nImpacto: Conformidade, segurança e controle total sobre a gestão de dados.\nManutenção: Média.\nComplexidade: Alta.' },
-                'progresso-avancado': { name: 'Progresso avançado', explanation: 'Descrição: Controle detalhado de progresso, com porcentagens, marcos concluídos, históricos e certificados (ideal para EAD ou projetos).\nFinalidade: Motivar e guiar o usuário em longos fluxos de trabalho ou aprendizado.\nImpacto: Melhora a retenção e a taxa de conclusão de tarefas.\nManutenção: Média.\nComplexidade: Média a Alta.' },
-                'gamificacao-completa': { name: 'Gamificação completa', explanation: 'Descrição: Implementação de pontuações, medalhas, rankings e desafios para aumentar o engajamento do usuário.\nFinalidade: Tornar o uso do aplicativo divertido e viciante.\nImpacto: Altíssima retenção e fidelização de clientes.\nManutenção: Alta (monitoramento e criação de novos desafios).\nComplexidade: Alta.' },
-                'ia-integrada': { name: 'IA integrada', explanation: 'Descrição: Conexão com serviços de Inteligência Artificial para gerar texto, oferecer recomendações ou criar um chatbot avançado.\nFinalidade: Automatizar tarefas e oferecer uma experiência personalizada e inteligente.\nImpacto: Redução de custos operacionais e inovações no serviço.\nManutenção: Alta (dependência de APIs externas).\nComplexidade: Altíssima.' },
-                'dashboards-avancados': { name: 'Dashboards avançados', explanation: 'Descrição: Painéis de controle robustos com gráficos em tempo real, filtros complexos e relatórios para tomada de decisão.\nFinalidade: Fornecer visibilidade total sobre métricas e performance do negócio.\nImpacto: Permite decisões rápidas e baseadas em dados (Data-Driven).\nManutenção: Alta (integração e processamento de dados).\nComplexidade: Alta.' },
-                'indexeddb-avancado': { name: 'IndexedDB avançado', explanation: 'Descrição: Uso intensivo do IndexedDB para armazenar grandes volumes de dados localmente (catálogo, histórico) para performance offline.\nFinalidade: Garantir velocidade de acesso e robustez do modo offline.\nImpacto: Carregamento instantâneo de dados mesmo sem rede.\nManutenção: Média (gestão de migração de schemas).\nComplexidade: Média a Alta.' },
-                'offline-completo': { name: 'Offline completo (Full Offline)', explanation: 'Descrição: O app pode ser totalmente usado mesmo sem internet, acessando todas as telas e dados pré-sincronizados.\nFinalidade: Oferecer usabilidade em locais com conectividade ruim ou inexistente.\nImpacto: Aumenta a usabilidade e a satisfação do usuário em campo.\nManutenção: Alta (complexidade da estratégia de cache).\nComplexidade: Alta.' },
-                'sincronizacao-online-offline': { name: 'Sincronização online/offline', explanation: 'Descrição: Sistema que gerencia e envia automaticamente as alterações feitas offline para o servidor quando a internet retorna, resolvendo conflitos.\nFinalidade: Garantir a integridade dos dados e evitar perdas de informação.\nImpacto: Permite que o trabalho continue ininterruptamente.\nManutenção: Altíssima (lógica de resolução de conflitos).\nComplexidade: Altíssima.' },
-                'push-avancado': { name: 'Push avançado', explanation: 'Descrição: Notificações com segmentação, ações interativas e conteúdo altamente personalizado (ex: lembretes de compra, alertas de sistema).\nFinalidade: Reengajar usuários e enviar comunicações estratégicas.\nImpacto: Aumenta a retenção e o retorno ao aplicativo.\nManutenção: Média (configuração de gateways e segmentação).\nComplexidade: Média.' },
-                'integracoes-pagamento': { name: 'Integrações de pagamento', explanation: 'Descrição: Conexão com plataformas como PagSeguro, Stripe ou Mercado Pago para processar transações financeiras.\nFinalidade: Habilitar vendas e cobranças dentro do PWA.\nImpacto: Permite monetização e e-commerce.\nManutenção: Alta (monitoramento de transações e segurança).\nComplexidade: Média a Alta.' },
-                'integracoes-api-pesadas': { name: 'Integrações pesadas de API', explanation: 'Descrição: Conexão complexa com sistemas legados (ERP, CRM) ou APIs com alta exigência de segurança, volume e performance.\nFinalidade: Conectar o PWA a sistemas de gestão internos críticos do cliente.\nImpacto: Sincronização de dados em tempo real e automação de processos.\nManutenção: Altíssima.\nComplexidade: Altíssima.' },
-                'sistema-multiusuario': { name: 'Sistema multiusuário', explanation: 'Descrição: Estrutura para que vários usuários de diferentes empresas/grupos usem a mesma plataforma de forma isolada (Multi-tenancy).\nFinalidade: Criar um SaaS (Software as a Service) ou um portal para parceiros.\nImpacto: Permite escalar o negócio do cliente para múltiplos clientes.\nManutenção: Altíssima (separação e segurança de dados).\nComplexidade: Altíssima.' },
-                'chats-comunidade': { name: 'Chats, fóruns, comunidade', explanation: 'Descrição: Implementação de sistemas de comunicação em tempo real (chat) ou assíncronos (fóruns/comunidade) dentro do PWA.\nFinalidade: Fomentar a interação social e o suporte entre usuários.\nImpacto: Cria um ecossistema próprio e aumenta o tempo de permanência.\nManutenção: Altíssima (servidores de WebSockets e moderação).\nComplexidade: Altíssima.' },
-                'admin-completo': { name: 'Admin completo', explanation: 'Descrição: Painel robusto para gerenciar todos os dados, usuários, configurações e conteúdo (CMS) do PWA, com auditoria e relatórios.\nFinalidade: Dar controle total da plataforma para a equipe administrativa do cliente.\nImpacto: Gestão eficiente do conteúdo e do negócio.\nManutenção: Média a Alta.\nComplexidade: Alta.' }
+                'arquitetura-escalavel': { 
+                    name: 'Arquitetura escalável', 
+                    explanation: 'DESCRIÇÃO: Arquitetura microserviços ou serverless.\n\nFINALIDADE: Suportar crescimento exponencial.\n\nIMPACTO: Capacidade para milhões de usuários.\n\nTEMPO: 20-30 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para scale-ups.'
+                },
+                'controle-acesso-rbac': { 
+                    name: 'Controle de acesso (RBAC)', 
+                    explanation: 'DESCRIÇÃO: Controle de acesso baseado em funções.\n\nFINALIDADE: Segurança granular em empresas.\n\nIMPACTO: Controle preciso de permissões.\n\nTEMPO: 15-22 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para B2B.'
+                },
+                'gamificacao-completa': { 
+                    name: 'Gamificação completa', 
+                    explanation: 'DESCRIÇÃO: Sistema de pontos, medalhas, rankings.\n\nFINALIDADE: Engajamento e retenção máxima.\n\nIMPACTO: Aumento de 60% no tempo de uso.\n\nTEMPO: 25-35 dias úteis\n\nRECOMENDAÇÃO: PREMIUM para apps de alto engajamento.'
+                },
+                'dashboard-tempo-real': { 
+                    name: 'Dashboard em tempo real', 
+                    explanation: 'DESCRIÇÃO: Dashboard com atualizações em tempo real.\n\nFINALIDADE: Tomada de decisão ágil.\n\nIMPACTO: Insights imediatos para negócios.\n\nTEMPO: 18-25 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para gestão.'
+                },
+                'indexeddb-avancado-sync': { 
+                    name: 'IndexedDB avançado + sync', 
+                    explanation: 'DESCRIÇÃO: Banco local com sincronização bidirecional.\n\nFINALIDADE: Funcionalidade offline completa.\n\nIMPACTO: Usabilidade sem internet.\n\nTEMPO: 20-28 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para apps críticos.'
+                },
+                'sincronizacao-offline': { 
+                    name: 'Sincronização offline/online', 
+                    explanation: 'DESCRIÇÃO: Sync automático com resolução de conflitos.\n\nFINALIDADE: Dados sempre atualizados.\n\nIMPACTO: Experiência contínua em qualquer rede.\n\nTEMPO: 22-30 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para produtividade.'
+                },
+                'push-avancadas': { 
+                    name: 'Push notifications avançadas', 
+                    explanation: 'DESCRIÇÃO: Notificações segmentadas e personalizadas.\n\nFINALIDADE: Reengajamento inteligente.\n\nIMPACTO: Taxa de abertura 40% maior.\n\nTEMPO: 12-18 dias úteis\n\nRECOMENDAÇÃO: ALTA para marketing.'
+                },
+                'multitenancy-isolamento': { 
+                    name: 'Multitenancy + Isolamento', 
+                    explanation: 'DESCRIÇÃO: Sistema SaaS com isolamento de dados.\n\nFINALIDADE: Plataforma para múltiplos clientes.\n\nIMPACTO: Escalabilidade de negócios.\n\nTEMPO: 35-50 dias úteis\n\nRECOMENDAÇÃO: PREMIUM para SaaS.'
+                },
+                'chat-tempo-real': { 
+                    name: 'Chat em tempo real', 
+                    explanation: 'DESCRIÇÃO: Sistema de chat com WebSockets.\n\nFINALIDADE: Comunicação instantânea.\n\nIMPACTO: Suporte e colaboração em tempo real.\n\nTEMPO: 25-35 dias úteis\n\nRECOMENDAÇÃO: PREMIUM para comunidades.'
+                },
+                
+                // IA & Automação
+                'chatbot-inteligente': { 
+                    name: 'Chatbot inteligente', 
+                    explanation: 'DESCRIÇÃO: Assistente virtual com IA para atendimento.\n\nFINALIDADE: Atendimento 24/7 automatizado.\n\nIMPACTO: Redução de 40% nos custos de suporte.\n\nTEMPO: 15-22 dias úteis\n\nRECOMENDAÇÃO: ALTA para atendimento ao cliente.'
+                },
+                'recomendacao-ia': { 
+                    name: 'Recomendação por IA', 
+                    explanation: 'DESCRIÇÃO: Sistema de recomendação personalizado.\n\nFINALIDADE: Vendas cruzadas e upselling.\n\nIMPACTO: Aumento de 25% no ticket médio.\n\nTEMPO: 20-28 dias úteis\n\nRECOMENDAÇÃO: ALTA para e-commerce.'
+                },
+                'analise-preditiva': { 
+                    name: 'Análise preditiva', 
+                    explanation: 'DESCRIÇÃO: Modelos preditivos para insights.\n\nFINALIDADE: Previsão de tendências e comportamentos.\n\nIMPACTO: Tomada de decisão baseada em dados.\n\nTEMPO: 25-35 dias úteis\n\nRECOMENDAÇÃO: PREMIUM para data-driven.'
+                },
+                'visao-computacional': { 
+                    name: 'Visão computacional', 
+                    explanation: 'DESCRIÇÃO: Reconhecimento de imagens e vídeos.\n\nFINALIDADE: Análise visual automatizada.\n\nIMPACTO: Automação de processos visuais.\n\nTEMPO: 30-45 dias úteis\n\nRECOMENDAÇÃO: PREMIUM para inovação.'
+                },
+                'processamento-linguagem': { 
+                    name: 'Processamento de linguagem', 
+                    explanation: 'DESCRIÇÃO: Análise de texto e sentimentos.\n\nFINALIDADE: Análise de conteúdo e feedback.\n\nIMPACTO: Insights de opinião dos clientes.\n\nTEMPO: 18-25 dias úteis\n\nRECOMENDAÇÃO: ALTA para análise de feedback.'
+                },
+                'automacao-processos': { 
+                    name: 'Automação de processos', 
+                    explanation: 'DESCRIÇÃO: Automação de workflows empresariais.\n\nFINALIDADE: Eficiência operacional.\n\nIMPACTO: Redução de 50% em tarefas manuais.\n\nTEMPO: 22-30 dias úteis\n\nRECOMENDAÇÃO: ALTA para otimização.'
+                },
+                
+                // E-commerce
+                'catalogo-produtos': { 
+                    name: 'Catálogo de produtos', 
+                    explanation: 'DESCRIÇÃO: Sistema de gerenciamento de produtos.\n\nFINALIDADE: Exibição e gestão de inventário.\n\nIMPACTO: Gerenciamento centralizado de produtos.\n\nTEMPO: 10-15 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para e-commerce.'
+                },
+                'gateway-pagamentos': { 
+                    name: 'Gateway de pagamentos', 
+                    explanation: 'DESCRIÇÃO: Integração com múltiplos gateways.\n\nFINALIDADE: Processamento seguro de pagamentos.\n\nIMPACTO: Conversão de vendas online.\n\nTEMPO: 8-12 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para vendas online.'
+                },
+                'sistema-carrinho': { 
+                    name: 'Sistema de carrinho', 
+                    explanation: 'DESCRIÇÃO: Carrinho de compras persistente.\n\nFINALIDADE: Conversão de vendas.\n\nIMPACTO: Redução de carrinhos abandonados.\n\nTEMPO: 7-10 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para conversão.'
+                },
+                'calculo-frete': { 
+                    name: 'Cálculo de frete', 
+                    explanation: 'DESCRIÇÃO: Integração com correios e transportadoras.\n\nFINALIDADE: Precisão nos custos de envio.\n\nIMPACTO: Transparência para o cliente.\n\nTEMPO: 6-9 dias úteis\n\nRECOMENDAÇÃO: ALTA para e-commerce físico.'
+                },
+                'area-cliente': { 
+                    name: 'Área do cliente', 
+                    explanation: 'DESCRIÇÃO: Área personalizada para cada cliente.\n\nFINALIDADE: Fidelização e autoatendimento.\n\nIMPACTO: Redução de suporte e retenção.\n\nTEMPO: 12-18 dias úteis\n\nRECOMENDAÇÃO: ALTA para fidelização.'
+                },
+                'painel-administrativo': { 
+                    name: 'Painel administrativo', 
+                    explanation: 'DESCRIÇÃO: Dashboard completo para gestão.\n\nFINALIDADE: Controle total do e-commerce.\n\nIMPACTO: Eficiência na gestão.\n\nTEMPO: 15-22 dias úteis\n\nRECOMENDAÇÃO: ESSENCIAL para gestores.'
+                }
             };
-            
+
+            // Recomendações inteligentes por segmento
+            const INTELLIGENCE_RECOMMENDATIONS = [
+                {
+                    icon: 'fas fa-store',
+                    text: 'Loja Virtual Completa',
+                    description: 'Para empresas de varejo e e-commerce',
+                    segment: ['varejo', 'ecommerce'],
+                    services: ['catalogo-produtos', 'gateway-pagamentos', 'sistema-carrinho', 'calculo-frete']
+                },
+                {
+                    icon: 'fas fa-chart-line',
+                    text: 'Dashboard Empresarial',
+                    description: 'Para gestão e tomada de decisão',
+                    segment: ['servicos', 'financeiro', 'imobiliario'],
+                    services: ['dashboard-tempo-real', 'seo-tecnico', 'analise-preditiva']
+                },
+                {
+                    icon: 'fas fa-graduation-cap',
+                    text: 'Plataforma Educacional',
+                    description: 'Para escolas, cursos e treinamentos',
+                    segment: ['educacao'],
+                    services: ['login-auth', 'indexeddb', 'player-video-seo', 'gamificacao-completa']
+                },
+                {
+                    icon: 'fas fa-heartbeat',
+                    text: 'Sistema de Saúde',
+                    description: 'Para clínicas e profissionais da saúde',
+                    segment: ['saude'],
+                    services: ['controle-acesso-rbac', 'sincronizacao-offline', 'seguranca-backups']
+                },
+                {
+                    icon: 'fas fa-robot',
+                    text: 'Automação com IA',
+                    description: 'Para processos inteligentes e eficientes',
+                    segment: ['tecnologia', 'servicos'],
+                    services: ['chatbot-inteligente', 'automacao-processos', 'recomendacao-ia']
+                },
+                {
+                    icon: 'fas fa-mobile-alt',
+                    text: 'App Empresarial',
+                    description: 'Para equipes internas e produtividade',
+                    segment: ['grande', 'media'],
+                    services: ['config-pwa', 'notificacoes-push', 'indexeddb-avancado-sync']
+                }
+            ];
+
             // Estado das seleções
             const selecoes = {};
+            let currentClienteSegment = '';
+            let currentClienteSize = '';
             
             // Carregar clientes no select
             carregarClientes();
+            carregarInteligenceItems();
             
             // Alternar entre abas
             tabBtns.forEach(btn => {
                 btn.addEventListener('click', function() {
                     const tab = this.getAttribute('data-tab');
                     
-                    // Atualizar botões ativos
                     tabBtns.forEach(b => b.classList.remove('active'));
                     this.classList.add('active');
                     
-                    // Mostrar conteúdo correto
                     tabContents.forEach(content => {
                         content.classList.remove('active');
                         if (content.id === `${tab}-tab`) {
@@ -1142,9 +1684,10 @@
                         }
                     });
                     
-                    // Se for a aba de clientes, carregar a lista
                     if (tab === 'clientes') {
                         carregarListaClientes();
+                    } else if (tab === 'orcamentos') {
+                        carregarListaOrcamentos();
                     }
                 });
             });
@@ -1154,13 +1697,35 @@
                 btn.addEventListener('click', function() {
                     const category = this.getAttribute('data-category');
                     
-                    // Atualizar botões ativos
                     categoryBtns.forEach(b => b.classList.remove('active'));
                     this.classList.add('active');
                     
-                    // Mostrar tabela correta
                     for (const table in tables) {
                         tables[table].style.display = table === category ? 'table' : 'none';
+                    }
+                });
+            });
+            
+            // Filtros
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const filter = this.getAttribute('data-filter');
+                    
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Filtrar linhas da tabela atual
+                    const activeTable = document.querySelector('table[style="display: table"], table:not([style*="display: none"])');
+                    if (activeTable) {
+                        const rows = activeTable.querySelectorAll('tbody tr');
+                        rows.forEach(row => {
+                            const tags = row.getAttribute('data-tags');
+                            if (filter === 'all' || (tags && tags.includes(filter))) {
+                                row.style.display = '';
+                            } else {
+                                row.style.display = 'none';
+                            }
+                        });
                     }
                 });
             });
@@ -1170,6 +1735,7 @@
                 summaryItems.innerHTML = '';
                 let totalMin = 0;
                 let totalMax = 0;
+                let itemCount = 0;
                 
                 for (const service in selecoes) {
                     for (const item in selecoes[service]) {
@@ -1181,12 +1747,13 @@
                             
                             totalMin += min;
                             totalMax += max;
+                            itemCount++;
                             
                             const summaryItem = document.createElement('div');
                             summaryItem.className = 'summary-item';
                             summaryItem.innerHTML = `
                                 <span>${itemName}</span>
-                                <span>R$ ${min.toFixed(2)}</span>
+                                <span>R$ ${min.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</span>
                             `;
                             summaryItems.appendChild(summaryItem);
                         }
@@ -1195,9 +1762,96 @@
                 
                 if (totalMin === 0 && totalMax === 0) {
                     totalEstimado.textContent = 'R$ 0,00';
+                    mediaRecomendada.textContent = 'R$ 0,00';
+                    recommendationBox.style.display = 'none';
                 } else {
-                    totalEstimado.textContent = `R$ ${totalMin.toFixed(2)} - R$ ${totalMax.toFixed(2)}`;
+                    totalEstimado.textContent = `R$ ${totalMin.toLocaleString('pt-BR', {minimumFractionDigits: 2})} - R$ ${totalMax.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+                    const media = (totalMin + totalMax) / 2;
+                    mediaRecomendada.textContent = `R$ ${media.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+                    
+                    // Gerar recomendação inteligente
+                    gerarRecomendacaoInteligente(totalMin, totalMax, itemCount);
                 }
+            }
+            
+            // Gerar recomendação inteligente
+            function gerarRecomendacaoInteligente(min, max, count) {
+                let recommendation = '';
+                
+                const total = (min + max) / 2;
+                
+                if (count === 0) {
+                    recommendationBox.style.display = 'none';
+                    return;
+                }
+                
+                if (total < 5000) {
+                    recommendation = '💡 <strong>Pacote Básico Ideal</strong><br>Perfeito para MVP ou negócios iniciantes. Foque em funcionalidades essenciais primeiro.';
+                } else if (total < 15000) {
+                    recommendation = '🚀 <strong>Pacote Intermediário</strong><br>Excelente custo-benefício para empresas em crescimento. Inclui diferenciais competitivos.';
+                } else if (total < 35000) {
+                    recommendation = '🏆 <strong>Pacote Avançado</strong><br>Para empresas estabelecidas que buscam inovação e vantagem competitiva significativa.';
+                } else {
+                    recommendation = '👑 <strong>Pacote Enterprise</strong><br>Solução completa para grandes empresas ou scale-ups com necessidades complexas.';
+                }
+                
+                // Adicionar dicas baseadas no segmento
+                if (currentClienteSegment) {
+                    switch(currentClienteSegment) {
+                        case 'varejo':
+                            recommendation += '<br><br>🛍️ <em>Dica para Varejo:</em> Invista em experiência mobile e checkout otimizado.';
+                            break;
+                        case 'educacao':
+                            recommendation += '<br><br>🎓 <em>Dica para Educação:</em> Gamificação aumenta engajamento em 60%.';
+                            break;
+                        case 'saude':
+                            recommendation += '<br><br>🏥 <em>Dica para Saúde:</em> Segurança e conformidade são prioridades absolutas.';
+                            break;
+                    }
+                }
+                
+                recommendationText.innerHTML = recommendation;
+                recommendationBox.style.display = 'block';
+            }
+            
+            // Carregar recomendações inteligentes
+            function carregarInteligenceItems() {
+                intelligenceItems.innerHTML = '';
+                
+                INTELLIGENCE_RECOMMENDATIONS.forEach(rec => {
+                    const item = document.createElement('div');
+                    item.className = 'intelligence-item';
+                    item.innerHTML = `
+                        <i class="${rec.icon}"></i>
+                        <div>
+                            <strong>${rec.text}</strong>
+                            <span style="display: block; font-size: 11px; color: var(--light-text-secondary);">${rec.description}</span>
+                        </div>
+                    `;
+                    
+                    item.addEventListener('click', function() {
+                        // Selecionar os serviços recomendados
+                        rec.services.forEach(serviceId => {
+                            const checkbox = document.querySelector(`[data-item="${serviceId}"]`);
+                            if (checkbox) {
+                                const service = checkbox.getAttribute('data-service');
+                                const item = checkbox.getAttribute('data-item');
+                                
+                                if (!selecoes[service]) {
+                                    selecoes[service] = {};
+                                }
+                                
+                                selecoes[service][item] = true;
+                                checkbox.classList.add('checked');
+                            }
+                        });
+                        
+                        atualizarResumo();
+                        showNotification(`Pacote "${rec.text}" aplicado!`, 'success');
+                    });
+                    
+                    intelligenceItems.appendChild(item);
+                });
             }
             
             // Adicionar evento de clique aos checkboxes
@@ -1206,23 +1860,18 @@
                     const service = this.getAttribute('data-service');
                     const item = this.getAttribute('data-item');
                     
-                    // Inicializar serviço se não existir
                     if (!selecoes[service]) {
                         selecoes[service] = {};
                     }
                     
-                    // Alternar estado
                     selecoes[service][item] = !selecoes[service][item];
-                    
-                    // Alternar classe checked
                     this.classList.toggle('checked');
                     
-                    // Atualizar resumo
                     atualizarResumo();
                 });
             });
 
-            // Adicionar evento de clique aos nomes dos serviços (class service-name) - Lógica do Modal
+            // Adicionar evento de clique aos nomes dos serviços
             document.querySelectorAll('.service-name').forEach(serviceNameCell => {
                 serviceNameCell.addEventListener('click', function() {
                     const checkbox = this.closest('tr').querySelector('.custom-checkbox');
@@ -1235,7 +1884,7 @@
                             const formattedExplanation = explanation.explanation.split('\n').join('<br>');
                             
                             modalTitle.textContent = explanation.name;
-                            modalText.innerHTML = formattedExplanation; 
+                            modalText.innerHTML = formattedExplanation;
                             explanationModal.style.display = 'block';
                         } else {
                             modalTitle.textContent = this.textContent;
@@ -1246,17 +1895,22 @@
                 });
             });
             
-            // Fechar modal ao clicar no botão de fechar (X)
+            // Fechar modal
             closeBtn.addEventListener('click', function() {
                 explanationModal.style.display = 'none';
             });
 
-            // Fechar modal ao clicar fora dele
             window.addEventListener('click', function(event) {
                 if (event.target == explanationModal) {
                     explanationModal.style.display = 'none';
                 }
             });
+            
+            // Mostrar notificação
+            function showNotification(message, type = 'info') {
+                // Implementação simplificada - pode usar uma biblioteca ou criar componente
+                alert(message);
+            }
             
             // Carregar clientes no select
             async function carregarClientes() {
@@ -1267,12 +1921,46 @@
                     clientes.forEach(cliente => {
                         const option = document.createElement('option');
                         option.value = cliente.id;
-                        option.textContent = `${cliente.nome} - ${cliente.empresa || 'Sem empresa'}`;
+                        option.textContent = `${cliente.nome} - ${cliente.empresa || 'Sem empresa'} (${cliente.segmento || 'N/A'})`;
                         clienteSelect.appendChild(option);
                     });
                 } catch (error) {
                     console.error('Erro ao carregar clientes:', error);
                 }
+            }
+            
+            // Evento ao selecionar cliente
+            clienteSelect.addEventListener('change', function() {
+                const clienteId = this.value;
+                if (clienteId) {
+                    // Carregar dados do cliente para recomendações personalizadas
+                    db.clientes.get(parseInt(clienteId)).then(cliente => {
+                        if (cliente) {
+                            currentClienteSegment = cliente.segmento || '';
+                            currentClienteSize = cliente.tamanho || '';
+                            
+                            // Atualizar recomendações baseadas no segmento
+                            updateIntelligenceForSegment(cliente.segmento);
+                        }
+                    });
+                }
+            });
+            
+            function updateIntelligenceForSegment(segment) {
+                const items = intelligenceItems.querySelectorAll('.intelligence-item');
+                items.forEach(item => {
+                    const isRelevant = INTELLIGENCE_RECOMMENDATIONS.find(r => 
+                        r.segment.includes(segment) || r.segment.includes(currentClienteSize)
+                    );
+                    
+                    if (isRelevant) {
+                        item.style.opacity = '1';
+                        item.style.borderLeft = '3px solid var(--success-color)';
+                    } else {
+                        item.style.opacity = '0.7';
+                        item.style.borderLeft = '3px solid transparent';
+                    }
+                });
             }
             
             // Carregar lista de clientes
@@ -1302,11 +1990,20 @@
                                 <div><strong>E-mail:</strong> ${cliente.email || 'Não informado'}</div>
                                 <div><strong>Telefone:</strong> ${cliente.telefone || 'Não informado'}</div>
                                 <div><strong>Empresa:</strong> ${cliente.empresa || 'Não informada'}</div>
+                                <div><strong>Segmento:</strong> ${cliente.segmento || 'Não informado'}</div>
+                                <div><strong>Tamanho:</strong> ${cliente.tamanho || 'Não informado'}</div>
                                 ${cliente.observacoes ? `<div><strong>Observações:</strong> ${cliente.observacoes}</div>` : ''}
                             </div>
                             <div class="client-actions">
-                                <button class="btn btn-small btn-selecionar" data-id="${cliente.id}">Selecionar para Orçamento</button>
-                                <button class="btn btn-small btn-secondary btn-excluir" data-id="${cliente.id}">Excluir</button>
+                                <button class="btn btn-small btn-selecionar" data-id="${cliente.id}">
+                                    <i class="fas fa-file-invoice-dollar"></i> Novo Orçamento
+                                </button>
+                                <button class="btn btn-small btn-info btn-orcamentos" data-id="${cliente.id}">
+                                    <i class="fas fa-history"></i> Ver Orçamentos
+                                </button>
+                                <button class="btn btn-small btn-danger btn-excluir" data-id="${cliente.id}">
+                                    <i class="fas fa-trash"></i> Excluir
+                                </button>
                             </div>
                         `;
                         
@@ -1317,23 +2014,35 @@
                     document.querySelectorAll('.btn-selecionar').forEach(btn => {
                         btn.addEventListener('click', function() {
                             const clienteId = this.getAttribute('data-id');
-                            // Mudar para aba de orçamento e selecionar o cliente
                             document.querySelector('[data-tab="orcamento"]').click();
                             clienteSelect.value = clienteId;
+                            
+                            // Disparar evento change para carregar dados
+                            clienteSelect.dispatchEvent(new Event('change'));
+                        });
+                    });
+                    
+                    document.querySelectorAll('.btn-orcamentos').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const clienteId = this.getAttribute('data-id');
+                            // Implementar filtro de orçamentos por cliente
+                            alert(`Orçamentos do cliente ${clienteId}`);
                         });
                     });
                     
                     document.querySelectorAll('.btn-excluir').forEach(btn => {
                         btn.addEventListener('click', async function() {
                             const clienteId = parseInt(this.getAttribute('data-id'));
-                            if (confirm('Tem certeza que deseja excluir este cliente?')) {
+                            if (confirm('Tem certeza que deseja excluir este cliente e todos os seus orçamentos?')) {
                                 try {
                                     await db.clientes.delete(clienteId);
+                                    await db.orcamentos.where('clienteId').equals(clienteId).delete();
                                     carregarListaClientes();
                                     carregarClientes();
+                                    showNotification('Cliente excluído com sucesso!', 'success');
                                 } catch (error) {
                                     console.error('Erro ao excluir cliente:', error);
-                                    alert('Erro ao excluir cliente.');
+                                    showNotification('Erro ao excluir cliente.', 'error');
                                 }
                             }
                         });
@@ -1344,16 +2053,158 @@
                 }
             }
             
+            // Carregar lista de orçamentos
+            async function carregarListaOrcamentos() {
+                try {
+                    const orcamentos = await db.orcamentos.toArray();
+                    orcamentosLista.innerHTML = '';
+                    
+                    if (orcamentos.length === 0) {
+                        orcamentosLista.innerHTML = '<p>Nenhum orçamento salvo ainda.</p>';
+                        return;
+                    }
+                    
+                    // Ordenar por data (mais recente primeiro)
+                    orcamentos.sort((a, b) => new Date(b.dataCriacao) - new Date(a.dataCriacao));
+                    
+                    orcamentos.forEach(orcamento => {
+                        const orcamentoCard = document.createElement('div');
+                        orcamentoCard.className = 'client-card';
+                        
+                        const data = new Date(orcamento.dataCriacao);
+                        const dataFormatada = data.toLocaleDateString('pt-BR');
+                        const media = orcamento.media || (orcamento.totalMin + orcamento.totalMax) / 2;
+                        
+                        orcamentoCard.innerHTML = `
+                            <div class="client-header">
+                                <div class="client-name">${orcamento.clienteNome || 'Cliente não encontrado'}</div>
+                                <div class="client-date">${dataFormatada}</div>
+                            </div>
+                            <div class="client-info">
+                                <div><strong>Itens:</strong> ${orcamento.itens.length} serviços</div>
+                                <div><strong>Faixa de Valor:</strong> R$ ${orcamento.totalMin.toLocaleString('pt-BR', {minimumFractionDigits: 2})} - R$ ${orcamento.totalMax.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</div>
+                                <div><strong>Valor Médio:</strong> R$ ${media.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</div>
+                                ${orcamento.observacoes ? `<div><strong>Observações:</strong> ${orcamento.observacoes}</div>` : ''}
+                            </div>
+                            <div class="client-actions">
+                                <button class="btn btn-small btn-info btn-ver-orcamento" data-id="${orcamento.id}">
+                                    <i class="fas fa-eye"></i> Ver Detalhes
+                                </button>
+                                <button class="btn btn-small btn-success btn-usar-orcamento" data-id="${orcamento.id}">
+                                    <i class="fas fa-redo"></i> Reutilizar
+                                </button>
+                                <button class="btn btn-small btn-danger btn-excluir-orcamento" data-id="${orcamento.id}">
+                                    <i class="fas fa-trash"></i> Excluir
+                                </button>
+                            </div>
+                        `;
+                        
+                        orcamentosLista.appendChild(orcamentoCard);
+                    });
+                    
+                    // Adicionar eventos aos botões
+                    document.querySelectorAll('.btn-ver-orcamento').forEach(btn => {
+                        btn.addEventListener('click', async function() {
+                            const orcamentoId = parseInt(this.getAttribute('data-id'));
+                            try {
+                                const orcamento = await db.orcamentos.get(orcamentoId);
+                                if (orcamento) {
+                                    let detalhes = `📋 <strong>Orçamento para:</strong> ${orcamento.clienteNome}\n\n`;
+                                    detalhes += `📅 <strong>Data:</strong> ${new Date(orcamento.dataCriacao).toLocaleDateString('pt-BR')}\n\n`;
+                                    detalhes += `💰 <strong>Faixa de Valor:</strong> R$ ${orcamento.totalMin.toLocaleString('pt-BR', {minimumFractionDigits: 2})} - R$ ${orcamento.totalMax.toLocaleString('pt-BR', {minimumFractionDigits: 2})}\n\n`;
+                                    detalhes += `📊 <strong>Itens Incluídos:</strong>\n`;
+                                    
+                                    orcamento.itens.forEach((item, index) => {
+                                        detalhes += `${index + 1}. ${item.nome} (R$ ${item.min.toLocaleString('pt-BR', {minimumFractionDigits: 2})})\n`;
+                                    });
+                                    
+                                    if (orcamento.observacoes) {
+                                        detalhes += `\n📝 <strong>Observações:</strong>\n${orcamento.observacoes}`;
+                                    }
+                                    
+                                    modalTitle.textContent = '📄 Detalhes do Orçamento';
+                                    modalText.innerHTML = detalhes.split('\n').join('<br>');
+                                    explanationModal.style.display = 'block';
+                                }
+                            } catch (error) {
+                                console.error('Erro ao carregar orçamento:', error);
+                            }
+                        });
+                    });
+                    
+                    document.querySelectorAll('.btn-usar-orcamento').forEach(btn => {
+                        btn.addEventListener('click', async function() {
+                            const orcamentoId = parseInt(this.getAttribute('data-id'));
+                            try {
+                                const orcamento = await db.orcamentos.get(orcamentoId);
+                                if (orcamento) {
+                                    // Limpar seleção atual
+                                    limparSelecao();
+                                    
+                                    // Selecionar cliente
+                                    clienteSelect.value = orcamento.clienteId;
+                                    
+                                    // Selecionar itens do orçamento
+                                    orcamento.itens.forEach(item => {
+                                        const checkbox = document.querySelector(`[data-service="${item.servico}"][data-item="${item.item}"]`);
+                                        if (checkbox) {
+                                            const service = checkbox.getAttribute('data-service');
+                                            const itemId = checkbox.getAttribute('data-item');
+                                            
+                                            if (!selecoes[service]) {
+                                                selecoes[service] = {};
+                                            }
+                                            
+                                            selecoes[service][itemId] = true;
+                                            checkbox.classList.add('checked');
+                                        }
+                                    });
+                                    
+                                    // Preencher observações
+                                    document.getElementById('observacoes').value = orcamento.observacoes || '';
+                                    
+                                    atualizarResumo();
+                                    showNotification('Orçamento carregado com sucesso!', 'success');
+                                }
+                            } catch (error) {
+                                console.error('Erro ao carregar orçamento:', error);
+                            }
+                        });
+                    });
+                    
+                    document.querySelectorAll('.btn-excluir-orcamento').forEach(btn => {
+                        btn.addEventListener('click', async function() {
+                            const orcamentoId = parseInt(this.getAttribute('data-id'));
+                            if (confirm('Tem certeza que deseja excluir este orçamento?')) {
+                                try {
+                                    await db.orcamentos.delete(orcamentoId);
+                                    carregarListaOrcamentos();
+                                    showNotification('Orçamento excluído com sucesso!', 'success');
+                                } catch (error) {
+                                    console.error('Erro ao excluir orçamento:', error);
+                                    showNotification('Erro ao excluir orçamento.', 'error');
+                                }
+                            }
+                        });
+                    });
+                    
+                } catch (error) {
+                    console.error('Erro ao carregar lista de orçamentos:', error);
+                }
+            }
+            
             // Salvar cliente
             salvarClienteBtn.addEventListener('click', async function() {
                 const nome = document.getElementById('nome-cliente').value;
                 const email = document.getElementById('email-cliente').value;
                 const telefone = document.getElementById('telefone-cliente').value;
                 const empresa = document.getElementById('empresa-cliente').value;
+                const segmento = document.getElementById('segmento-cliente').value;
+                const tamanho = document.getElementById('tamanho-empresa').value;
                 const observacoes = document.getElementById('observacoes-cliente').value;
                 
                 if (!nome) {
-                    alert('Por favor, informe o nome do cliente.');
+                    showNotification('Por favor, informe o nome do cliente.', 'error');
                     return;
                 }
                 
@@ -1363,17 +2214,21 @@
                         email,
                         telefone,
                         empresa,
+                        segmento,
+                        tamanho,
                         observacoes,
                         dataCadastro: new Date()
                     });
                     
-                    alert('Cliente cadastrado com sucesso! 🎉');
+                    showNotification('Cliente cadastrado com sucesso! 🎉', 'success');
                     
                     // Limpar formulário
                     document.getElementById('nome-cliente').value = '';
                     document.getElementById('email-cliente').value = '';
                     document.getElementById('telefone-cliente').value = '';
                     document.getElementById('empresa-cliente').value = '';
+                    document.getElementById('segmento-cliente').value = '';
+                    document.getElementById('tamanho-empresa').value = '';
                     document.getElementById('observacoes-cliente').value = '';
                     
                     // Recarregar selects
@@ -1381,7 +2236,7 @@
                     
                 } catch (error) {
                     console.error('Erro ao salvar cliente:', error);
-                    alert('Erro ao salvar cliente.');
+                    showNotification('Erro ao salvar cliente.', 'error');
                 }
             });
             
@@ -1391,7 +2246,7 @@
                 const observacoes = document.getElementById('observacoes').value;
                 
                 if (!clienteId) {
-                    alert('Por favor, selecione um cliente.');
+                    showNotification('Por favor, selecione um cliente.', 'error');
                     return;
                 }
                 
@@ -1422,29 +2277,121 @@
                 }
                 
                 if (itensSelecionados.length === 0) {
-                    alert('Por favor, selecione pelo menos um item para o orçamento.');
+                    showNotification('Por favor, selecione pelo menos um item para o orçamento.', 'error');
                     return;
                 }
                 
                 try {
+                    // Buscar nome do cliente
+                    const cliente = await db.clientes.get(clienteId);
+                    const clienteNome = cliente ? `${cliente.nome} - ${cliente.empresa}` : 'Cliente Desconhecido';
+                    
                     await db.orcamentos.add({
                         clienteId: clienteId,
+                        clienteNome: clienteNome,
                         itens: itensSelecionados,
                         totalMin: totalMin,
                         totalMax: totalMax,
+                        media: (totalMin + totalMax) / 2,
                         observacoes: observacoes,
-                        dataCriacao: new Date()
+                        dataCriacao: new Date(),
+                        status: 'rascunho'
                     });
                     
-                    alert('Orçamento salvo com sucesso! 💰');
+                    showNotification('Orçamento salvo com sucesso! 💰', 'success');
                     
                     // Limpar seleção
                     limparSelecao();
                     
                 } catch (error) {
                     console.error('Erro ao salvar orçamento:', error);
-                    alert('Erro ao salvar orçamento.');
+                    showNotification('Erro ao salvar orçamento.', 'error');
                 }
+            });
+            
+            // Gerar proposta
+            gerarPropostaBtn.addEventListener('click', function() {
+                const clienteId = parseInt(clienteSelect.value);
+                
+                if (!clienteId) {
+                    showNotification('Por favor, selecione um cliente.', 'error');
+                    return;
+                }
+                
+                // Verificar se há itens selecionados
+                let totalMin = 0;
+                let totalMax = 0;
+                let itemCount = 0;
+                
+                for (const service in selecoes) {
+                    for (const item in selecoes[service]) {
+                        if (selecoes[service][item]) {
+                            const checkbox = document.querySelector(`[data-service="${service}"][data-item="${item}"]`);
+                            const min = parseFloat(checkbox.getAttribute('data-min'));
+                            const max = parseFloat(checkbox.getAttribute('data-max'));
+                            
+                            totalMin += min;
+                            totalMax += max;
+                            itemCount++;
+                        }
+                    }
+                }
+                
+                if (itemCount === 0) {
+                    showNotification('Por favor, selecione pelo menos um item para gerar a proposta.', 'error');
+                    return;
+                }
+                
+                // Gerar proposta formatada
+                const media = (totalMin + totalMax) / 2;
+                const proposta = `
+                    📋 **PROPOSTA COMERCIAL** 📋
+                    
+                    **Cliente:** ${clienteSelect.options[clienteSelect.selectedIndex].text}
+                    **Data:** ${new Date().toLocaleDateString('pt-BR')}
+                    
+                    **RESUMO DO PROJETO:**
+                    - Total de itens: ${itemCount}
+                    - Faixa de investimento: R$ ${totalMin.toLocaleString('pt-BR', {minimumFractionDigits: 2})} - R$ ${totalMax.toLocaleString('pt-BR', {minimumFractionDigits: 2})}
+                    - Valor médio recomendado: R$ ${media.toLocaleString('pt-BR', {minimumFractionDigits: 2})}
+                    
+                    **ESCOPO INCLUI:**
+                    ${Object.keys(selecoes).map(service => {
+                        return Object.keys(selecoes[service])
+                            .filter(item => selecoes[service][item])
+                            .map(item => {
+                                const checkbox = document.querySelector(`[data-service="${service}"][data-item="${item}"]`);
+                                const itemName = checkbox.closest('tr').querySelector('.service-name').textContent;
+                                return `✓ ${itemName}`;
+                            }).join('\n');
+                    }).filter(Boolean).join('\n')}
+                    
+                    **PRAZO ESTIMADO:** ${Math.ceil(itemCount * 2)}-${Math.ceil(itemCount * 3)} dias úteis
+                    
+                    **CONDIÇÕES:**
+                    - 50% na aprovação da proposta
+                    - 50% na entrega do projeto
+                    - Suporte técnico por 30 dias
+                    - Revisões inclusas: 2 rodadas
+                    
+                    **PRÓXIMOS PASSOS:**
+                    1. Aprovação desta proposta
+                    2. Pagamento da entrada
+                    3. Kick-off do projeto
+                    4. Desenvolvimento iterativo
+                    5. Entrega e treinamento
+                    
+                    ---
+                    
+                    Esta proposta tem validade de 15 dias.
+                    
+                    Aguardamos seu retorno para iniciarmos este projeto incrível! 🚀
+                `;
+                
+                // Abrir modal com proposta
+                modalTitle.textContent = '📄 Proposta Comercial Gerada';
+                modalText.innerHTML = proposta.split('\n').join('<br>');
+                explanationModal.style.display = 'block';
             });
             
             // Limpar seleção
@@ -1469,6 +2416,56 @@
                 // Limpar observações
                 document.getElementById('observacoes').value = '';
             }
+            
+            // Inicializar com alguns dados de exemplo
+            async function inicializarDadosExemplo() {
+                try {
+                    const count = await db.clientes.count();
+                    if (count === 0) {
+                        // Adicionar clientes exemplo
+                        await db.clientes.bulkAdd([
+                            {
+                                nome: 'João Silva',
+                                email: 'joao@techstartup.com.br',
+                                telefone: '(11) 99999-8888',
+                                empresa: 'TechStartup Inc',
+                                segmento: 'tecnologia',
+                                tamanho: 'pequena',
+                                observacoes: 'Startup em fase de crescimento',
+                                dataCadastro: new Date()
+                            },
+                            {
+                                nome: 'Maria Santos',
+                                email: 'maria@modafashion.com.br',
+                                telefone: '(21) 98888-7777',
+                                empresa: 'Moda Fashion',
+                                segmento: 'varejo',
+                                tamanho: 'media',
+                                observacoes: 'E-commerce de moda feminina',
+                                dataCadastro: new Date()
+                            },
+                            {
+                                nome: 'Carlos Oliveira',
+                                email: 'carlos@escolainteligente.com.br',
+                                telefone: '(31) 97777-6666',
+                                empresa: 'Escola Inteligente',
+                                segmento: 'educacao',
+                                tamanho: 'media',
+                                observacoes: 'Plataforma de educação online',
+                                dataCadastro: new Date()
+                            }
+                        ]);
+                        
+                        showNotification('Dados de exemplo carregados! 🎉', 'success');
+                        carregarClientes();
+                    }
+                } catch (error) {
+                    console.error('Erro ao inicializar dados:', error);
+                }
+            }
+            
+            // Inicializar dados exemplo
+            inicializarDadosExemplo();
         });
     </script>
 </body>
